@@ -1,0 +1,29 @@
+# Sorry Boss — Project Instructions for Claude Code
+
+A comedy roguelike deckbuilder (Slay-the-Spire-style) built in **Godot 4.x with GDScript**. Co-op for 1 to 4 players.
+
+## Read this first
+The full design and implementation spec is in **`SORRY_BOSS_GAME_DESIGN.md`**. It is the source of truth. Read it before making changes. If code and the spec disagree, ask the user, then update the spec.
+
+## Hard rules
+1. **Data-driven content.** Cards, enemies, relics, potions and events live in `data/` (JSON or Resources). Never hardcode content numbers in scripts.
+2. **Logic and UI are separate.** Everything in `src/core/` must run headless with no scene-tree access. The UI sends commands and animates from events.
+3. **Seeded RNG only.** Never call `randi()` or `randf()` in game logic. Use the RNG service streams (spec section 16.4).
+4. **Typed GDScript.** Use type hints. `snake_case` functions and variables, `PascalCase` classes, `UPPER_CASE` constants, signals in past tense.
+5. **Test every rule.** Write unit tests for new rules and run them headless before reporting a milestone done.
+6. **Build order.** Follow the milestones in spec section 18. Do not start co-op (M6) until the solo loop (M1 to M5) works.
+7. **IP rule.** Do not use any name, art or text from the Tinkle comics (Suppandi, Shikari Shambu, Tantri the Mantri, Raja Hooja, Kalia, Kapish and others). Heroes are original archetypes: The Helper, The Hunter, The Minister, The Crow.
+8. **Ask first** before adding dependencies or addons, or when a rule is unclear. Log choices in `docs/DECISIONS.md`.
+
+## Quick glossary
+Job = fight. Hard Job = elite. Progress = damage to enemies. Job Security = player HP. Cool Head = block. Demand = enemy intent. Mishap = clutter card. Sorry Meter fills from Mishaps; full meter lets you cancel a Demand and clear Mishaps from hand. Literal = card numbers doubled, then it adds Mishaps.
+
+## Commands
+Godot 4.7.2 is in `%LOCALAPPDATA%\Programs\Godot\`. For command-line runs use `Godot_v4.7.2-stable_win64_console.exe` (called `godot` below).
+- Run the game: `godot --path .`
+- Re-import after adding or renaming files (also needed after a fresh clone): `godot --headless --path . --import`
+- Run tests headless (GUT 9.7.1): `godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json`. Exit code 0 means every test passed.
+- Simulate random runs: `tests/simulate_runs.gd` (to be created in M1/M2).
+
+## Working with Codex
+Codex makes the art and reviews each milestone (see `AGENTS.md` and `docs/DECISIONS.md`). Call it through the local wrapper `%USERPROFILE%\.claude\scripts\codex-ask.ps1`. Run it with `-Status` to see Codex's usage limits. It refuses a new call once a limit reaches 80%.

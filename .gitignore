@@ -1,0 +1,10 @@
+# Godot 4 cache and imports
+.godot/
+
+# Export builds
+/build/
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store
