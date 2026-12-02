@@ -1,6 +1,9 @@
 class_name JobCombat
 extends Control
-## Scene orchestration and presentation. Only the three public commands change a Job.
+## Scene orchestration and presentation. Commands change a Job; events animate it.
+
+signal continued
+signal refreshed
 
 var db: ContentDb
 var engine: CombatEngine
@@ -31,6 +34,11 @@ var _modal: Control
 var _toast_label: Label
 var _toast_tween: Tween
 var _outcome_shown: bool = false
+var _run_mode: bool = false
+var _snack_slot: int = -1
+var _snack_row: HFlowContainer
+var _sorry_pulse: Tween
+var _layout: MarginContainer
 
 
 func configure(content: ContentDb, chosen_hero: StringName, chosen_encounter: StringName, seed_value: int) -> void:
@@ -40,20 +48,69 @@ func configure(content: ContentDb, chosen_hero: StringName, chosen_encounter: St
 	run_seed = seed_value
 
 
+func configure_engine(content: ContentDb, existing: CombatEngine, seed_value: int) -> void:
+	db = content
+	engine = existing
+	hero_id = existing.heroes[0].def.id
+	run_seed = seed_value
+	_run_mode = true
+
+
+func play_card(uid: int, target: int = -1) -> StringName:
+	return _command(engine.play_card.bind(0, uid, target))
+
+
+func end_turn() -> StringName:
+	return _command(engine.end_turn.bind(0))
+
+
+func say_sorry(target: int) -> StringName:
+	return _command(engine.say_sorry.bind(0, target))
+
+
+func use_snack(slot: int, target: int = -1) -> StringName:
+	return _command(engine.use_snack.bind(0, slot, target))
+
+
+func begin_snack(slot: int) -> void:
+	_begin_snack(slot)
+
+
+func continue_run() -> void:
+	if _run_mode and not busy and engine.is_over():
+		continued.emit()
+
+
+func _command(action: Callable) -> StringName:
+	if busy or is_instance_valid(_modal):
+		_toast(CombatEngine.ERR_WRONG_PHASE)
+		return last_result
+	var error: StringName = action.call()
+	_after_command(error)
+	return error
+
+
 func _ready() -> void:
 	if db == null:
 		db = ContentDb.load_default()
 		hero_id = db.heroes.keys()[0]
 		encounter_id = db.encounters.keys()[0]
 	theme = UiStyle.make_theme()
-	engine = CombatEngine.new(db, RngService.new(run_seed))
-	var loadouts: Array[HeroLoadout] = [HeroLoadout.starter(db, hero_id)]
-	engine.start(loadouts, db.encounters[encounter_id].enemies)
+	if engine == null:
+		engine = CombatEngine.new(db, RngService.new(run_seed))
+		var loadouts: Array[HeroLoadout] = [HeroLoadout.starter(db, hero_id)]
+		engine.start(loadouts, db.encounters[encounter_id].enemies)
 	_build_layout()
 	_snapshot_piles()
 	_refresh_hand()
 	_refresh_queries()
 	_play_events(engine.take_events())
+
+
+func _get_minimum_size() -> Vector2:
+	if _run_mode and is_instance_valid(_layout):
+		return _layout.get_combined_minimum_size()
+	return Vector2.ZERO
 
 
 func _build_layout() -> void:
@@ -71,12 +128,14 @@ func _build_layout() -> void:
 	wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(wash)
 	var margin: MarginContainer = MarginContainer.new()
+	_layout = margin
+	_layout.minimum_size_changed.connect(update_minimum_size)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 16)
+		margin.add_theme_constant_override("margin_" + side, 12 if _run_mode else 16)
 	add_child(margin)
 	var column: VBoxContainer = VBoxContainer.new()
-	column.add_theme_constant_override("separation", 10)
+	column.add_theme_constant_override("separation", 8 if _run_mode else 10)
 	margin.add_child(column)
 	var header: HBoxContainer = HBoxContainer.new()
 	column.add_child(header)
@@ -85,9 +144,12 @@ func _build_layout() -> void:
 	_turn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_turn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	header.add_child(_turn)
-	var seed_label: Label = UiStyle.label("Seed %d  ·  %s" % [run_seed, UiStyle.tier_name(db.encounters[encounter_id].tier)], 16)
+	var job_name: String = "Run Job" if _run_mode else UiStyle.tier_name(db.encounters[encounter_id].tier)
+	var seed_label: Label = UiStyle.label("Seed %d  ·  %s" % [run_seed, job_name], 16)
 	header.add_child(seed_label)
-	header.add_child(UiStyle.button("Menu", _return_to_menu))
+	if not _run_mode:
+		header.add_child(UiStyle.button("Menu", _return_to_menu))
+	header.visible = not _run_mode
 	var field: HBoxContainer = HBoxContainer.new()
 	field.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	field.add_theme_constant_override("separation", 16)
@@ -96,10 +158,13 @@ func _build_layout() -> void:
 	_hero_view.custom_minimum_size.x = 260
 	field.add_child(_hero_view)
 	_hero_view.configure(engine.heroes[0], db, "res://assets/art/heroes/%s.png" % hero_id)
+	if _run_mode:
+		_hero_view.set_compact()
 	var middle: VBoxContainer = VBoxContainer.new()
 	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	middle.alignment = BoxContainer.ALIGNMENT_CENTER
 	field.add_child(middle)
+	middle.visible = not _run_mode
 	var job_tag: Label = UiStyle.label("ON THE CLOCK", 18, UiStyle.TEAL)
 	job_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	middle.add_child(job_tag)
@@ -108,12 +173,15 @@ func _build_layout() -> void:
 	middle.add_child(versus)
 	var enemies_row: HBoxContainer = HBoxContainer.new()
 	enemies_row.add_theme_constant_override("separation", 12)
+	enemies_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	field.add_child(enemies_row)
 	for enemy: EnemyState in engine.enemies:
 		var view: CombatantView = CombatantView.new()
 		view.custom_minimum_size.x = 242
 		enemies_row.add_child(view)
 		view.configure(enemy, db, "res://assets/art/enemies/%s.png" % enemy.def.id, enemy.def.id in [&"rival_clerk", &"the_inspector"])
+		if _run_mode:
+			view.set_compact()
 		view.targeted.connect(_enemy_clicked)
 		_enemy_views.append(view)
 	var dashboard: PanelContainer = PanelContainer.new()
@@ -121,6 +189,11 @@ func _build_layout() -> void:
 	var dashboard_row: HBoxContainer = HBoxContainer.new()
 	dashboard_row.add_theme_constant_override("separation", 20)
 	dashboard.add_child(dashboard_row)
+	if _run_mode:
+		header.remove_child(_turn)
+		dashboard_row.add_child(_turn)
+		_turn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_turn.add_theme_font_size_override("font_size", 18)
 	_energy = UiStyle.label("", 24, UiStyle.TEAL)
 	dashboard_row.add_child(_energy)
 	var sorry_column: VBoxContainer = VBoxContainer.new()
@@ -143,6 +216,10 @@ func _build_layout() -> void:
 		var button: Button = UiStyle.button("", _show_pile.bind(pile))
 		dashboard_row.add_child(button)
 		_pile_buttons[pile] = button
+	_snack_row = HFlowContainer.new()
+	_snack_row.add_theme_constant_override("h_separation", 10)
+	column.add_child(_snack_row)
+	_snack_row.visible = not _run_mode
 	var lower: HBoxContainer = HBoxContainer.new()
 	lower.custom_minimum_size.y = 254
 	lower.add_theme_constant_override("separation", 12)
@@ -170,6 +247,7 @@ func _build_layout() -> void:
 	column.add_child(footer)
 	_hint = UiStyle.label("Choose a card. Make some Progress.", 18)
 	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	footer.add_child(_hint)
 	_sorry_button = UiStyle.button("Say Sorry", _begin_sorry)
 	footer.add_child(_sorry_button)
@@ -212,25 +290,29 @@ func _card_clicked(uid: int) -> void:
 	if card.def.needs_target:
 		_selected_uid = uid
 		_sorry_targeting = false
+		_snack_slot = -1
 		_hint.text = "%s → choose an enemy. Right-click / Esc cancels." % card.def.name
 		_update_targeting()
 	else:
-		_after_command(engine.play_card(0, uid))
+		play_card(uid)
 
 
 func _enemy_clicked(index: int) -> void:
 	if busy or is_instance_valid(_modal):
 		return
 	if _sorry_targeting:
-		_after_command(engine.say_sorry(0, index))
+		say_sorry(index)
+	elif _snack_slot >= 0:
+		use_snack(_snack_slot, index)
 	elif _selected_uid >= 0:
-		_after_command(engine.play_card(0, _selected_uid, index))
+		play_card(_selected_uid, index)
 
 
 func _begin_sorry() -> void:
 	if busy:
 		return
 	_selected_uid = -1
+	_snack_slot = -1
 	_sorry_targeting = true
 	_hint.text = "Say Sorry → choose a Demand to cancel. Right-click / Esc cancels."
 	_update_targeting()
@@ -238,7 +320,24 @@ func _begin_sorry() -> void:
 
 func _end_turn() -> void:
 	if not busy:
-		_after_command(engine.end_turn(0))
+		end_turn()
+
+
+func _begin_snack(slot: int) -> void:
+	if busy or is_instance_valid(_modal):
+		return
+	var snacks: Array[StringName] = engine.heroes[0].snacks
+	if slot < 0 or slot >= snacks.size():
+		return
+	var snack: SnackDef = db.snacks[snacks[slot]]
+	if snack.needs_target:
+		_selected_uid = -1
+		_sorry_targeting = false
+		_snack_slot = slot
+		_hint.text = "%s → choose an enemy. Right-click / Esc cancels." % snack.name
+		_update_targeting()
+	else:
+		use_snack(slot)
 
 
 func _after_command(error: StringName) -> void:
@@ -254,15 +353,15 @@ func _after_command(error: StringName) -> void:
 func _play_events(events: Array[CombatEvent]) -> void:
 	busy = true
 	_refresh_actions()
-	var step: float = clampf(0.85 / float(maxi(events.size(), 1)), 0.012, 0.07)
+	# Dispatch ordered event snapshots synchronously. Cosmetic tweens never lock input.
 	for event: CombatEvent in events:
 		_animate_event(event)
-		await get_tree().create_timer(step).timeout
 	_refresh_queries()
 	_snapshot_piles()
 	_refresh_hand()
 	busy = false
 	_refresh_actions()
+	refreshed.emit()
 	if engine.is_over():
 		_show_outcome()
 
@@ -283,13 +382,20 @@ func _animate_event(event: CombatEvent) -> void:
 			var view: CombatantView = _view_for(data["target"])
 			view.set_health(int(data["hp"]), _maximum_for(data["target"]))
 			view.set_cool_head(int(data["cool_head"]))
-			var hit_text: String = "−%d" % int(data["lost"])
-			if int(data["blocked"]) > 0:
-				hit_text += " · %d blocked" % int(data["blocked"])
-			view.pop(hit_text, UiStyle.CORAL if int(data["lost"]) > 0 else UiStyle.TEAL)
+			var lost: int = int(data["lost"])
+			var blocked: int = int(data["blocked"])
+			if lost > 0:
+				var pressure: bool = str(data["target"]["side"]) == "hero"
+				view.pop("-%d %s" % [lost, "Pressure" if pressure else "Progress"], Color("d77828") if pressure else Color("cf4242"))
+			if blocked > 0:
+				view.pop("%d blocked" % blocked, Color("777f88"))
+			view.hit_feedback(lost > 0)
 			text = "%s: %d hit, %d blocked." % [_name_for(data["target"]), int(data["amount"]), int(data["blocked"])]
 		&"cool_head_changed":
 			_view_for(data["who"]).set_cool_head(int(data["cool_head"]))
+			var gained: int = int(data.get("gained", 0))
+			if gained != 0 and str(data.get("reason", "")) != "reset":
+				_view_for(data["who"]).pop("%+d Cool Head" % gained, Color("347ca6"))
 			text = "%s: Cool Head %d." % [_name_for(data["who"]), int(data["cool_head"])]
 		&"status_changed":
 			var status: StatusDef = db.statuses[StringName(data["status"])]
@@ -304,6 +410,7 @@ func _animate_event(event: CombatEvent) -> void:
 			text = "Sorry Meter: %d / %d." % [int(data["sorry"]), db.config_int("sorry_meter_max")]
 		&"card_played":
 			_set_energy(int(data["energy"]))
+			_fly_played_card(int(data["uid"]))
 			_move_visual_card(int(data["uid"]), &"played")
 			text = "Played %s." % db.card_def(StringName(data["card"])).name
 			_refresh_hand()
@@ -355,18 +462,25 @@ func _animate_event(event: CombatEvent) -> void:
 			_enemy_views[int(data["enemy"])].pop("Cancelled", UiStyle.TEAL)
 			text = "%s: Demand cancelled." % engine.enemies[int(data["enemy"])].display_name
 		&"demand_resolved":
-			_enemy_views[int(data["enemy"])].pop(_move_name(data), UiStyle.CORAL)
+			_enemy_views[int(data["enemy"])].demand_feedback()
 			text = "%s: %s." % [engine.enemies[int(data["enemy"])].display_name, _move_name(data)]
 		&"scheme_created":
 			text = "Scheme: %s · %d turns." % [str(data["name"]), int(data["turns"])]
 			_schemes.text = text
 			_pulse(_schemes)
+			_hero_view.pop("Scheme: " + str(data["name"]), UiStyle.TEAL)
 		&"scheme_resolved":
 			text = "Scheme resolved: %s." % str(data["name"])
 			_hero_view.pop(str(data["name"]), UiStyle.TEAL)
 		&"said_sorry":
 			text = "%s said Sorry." % engine.heroes[0].display_name
+		&"snack_used":
+			var snack: SnackDef = db.snacks[StringName(data["snack"])]
+			text = "Used %s. %s" % [snack.name, snack.text]
+			_refresh_snacks()
 		&"status_triggered":
+			var triggered: StatusDef = db.statuses[StringName(data["status"])]
+			_view_for(data["who"]).pop(triggered.name + "!", UiStyle.GOLD)
 			text = "%s: %s triggered." % [_name_for(data["who"]), db.statuses[StringName(data["status"])].name]
 		&"defeated":
 			_view_for(data["who"]).mark_defeated()
@@ -402,6 +516,32 @@ func _move_visual_card(uid: int, destination: StringName) -> void:
 func _update_pile_counts() -> void:
 	for pile: StringName in _pile_buttons:
 		_pile_buttons[pile].text = "%s %d" % [String(pile).capitalize(), _display_piles.get(pile, []).size()]
+
+
+func _fly_played_card(uid: int) -> void:
+	for child: Node in _hand.get_children():
+		if not child is CardView or int(child.get_meta("uid", -1)) != uid:
+			continue
+		var card: CardView = child as CardView
+		var origin: Vector2 = card.global_position
+		var card_size: Vector2 = card.size
+		# Reparent the actual card before hand refresh frees its siblings.
+		card.reparent(self)
+		card.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		card.global_position = origin
+		card.size = card_size
+		card.pivot_offset = card_size * 0.5
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.disabled = true
+		card.z_index = 30
+		var flight: Tween = card.create_tween().set_parallel(true)
+		flight.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		flight.tween_property(card, "position", card.position + Vector2(30, -100), 0.28)
+		flight.tween_property(card, "rotation", 0.12, 0.28)
+		flight.tween_property(card, "scale", Vector2.ONE * 0.92, 0.28)
+		flight.tween_property(card, "modulate:a", 0.0, 0.18).set_delay(0.10)
+		flight.chain().tween_callback(card.queue_free)
+		return
 
 
 func _refresh_hand() -> void:
@@ -443,7 +583,28 @@ func _refresh_actions() -> void:
 	_sorry_button.tooltip_text = "Choose an enemy Demand to cancel." if not _sorry_button.disabled else "Sorry Meter must be full."
 	for button: Button in _pile_buttons.values():
 		button.disabled = busy
+	_refresh_snacks()
 	_update_targeting()
+
+
+func _refresh_snacks() -> void:
+	UiStyle.clear(_snack_row)
+	_snack_row.add_child(UiStyle.label("SNACKS", 15, UiStyle.TEAL))
+	var hero: HeroState = engine.heroes[0]
+	var capacity: int = int(db.run_config.get("snack_slots", 0))
+	var can_act: bool = not busy and engine.phase == CombatEngine.Phase.HERO_TURN and not hero.ended_turn
+	for slot: int in maxi(capacity, hero.snacks.size()):
+		if slot >= hero.snacks.size():
+			var empty: Button = Button.new()
+			empty.text = "Slot %d · Empty" % (slot + 1)
+			empty.disabled = true
+			_snack_row.add_child(empty)
+			continue
+		var snack: SnackDef = db.snacks[hero.snacks[slot]]
+		var button: Button = UiStyle.button("%s · Use" % snack.name, _begin_snack.bind(slot))
+		button.tooltip_text = "%s\n%s" % [snack.name, snack.text]
+		button.disabled = not can_act
+		_snack_row.add_child(button)
 
 
 func _set_energy(amount: int) -> void:
@@ -452,6 +613,15 @@ func _set_energy(amount: int) -> void:
 
 func _set_sorry(amount: int) -> void:
 	_sorry.value = amount
+	var full: bool = amount >= db.config_int("sorry_meter_max")
+	if full and (_sorry_pulse == null or not _sorry_pulse.is_valid()):
+		_sorry_pulse = create_tween().set_loops()
+		_sorry_pulse.tween_property(_sorry, "modulate", Color(1.0, 0.83, 0.52), 0.35).set_trans(Tween.TRANS_SINE)
+		_sorry_pulse.tween_property(_sorry, "modulate", Color.WHITE, 0.35).set_trans(Tween.TRANS_SINE)
+	elif not full:
+		if _sorry_pulse != null and _sorry_pulse.is_valid():
+			_sorry_pulse.kill()
+		_sorry.modulate = Color.WHITE
 	_sorry_text.text = "Sorry Meter  %d / %d" % [amount, db.config_int("sorry_meter_max")]
 
 
@@ -462,7 +632,7 @@ func _first_target() -> int:
 
 func _update_targeting() -> void:
 	for index: int in _enemy_views.size():
-		_enemy_views[index].set_targetable(not busy and (_selected_uid >= 0 or _sorry_targeting) and engine.enemies[index].is_alive())
+		_enemy_views[index].set_targetable(not busy and (_selected_uid >= 0 or _sorry_targeting or _snack_slot >= 0) and engine.enemies[index].is_alive())
 	for child: Node in _hand.get_children():
 		if child is CardView:
 			(child as CardView).set_selected(int(child.get_meta("uid", -1)) == _selected_uid)
@@ -471,6 +641,7 @@ func _update_targeting() -> void:
 func _cancel_targeting() -> void:
 	_selected_uid = -1
 	_sorry_targeting = false
+	_snack_slot = -1
 	_hint.text = "Choose a card. Make some Progress."
 	_update_targeting()
 
@@ -509,6 +680,7 @@ func _error_text(error: StringName) -> String:
 		CombatEngine.ERR_WRONG_PHASE: return "Wait for your turn."
 		CombatEngine.ERR_NOT_IN_HAND: return "That card is no longer in your hand."
 		CombatEngine.ERR_BAD_HERO: return "This hero cannot act."
+		CombatEngine.ERR_NO_SNACK: return "That Snack slot is empty."
 	return String(error).replace("_", " ").capitalize()
 
 
@@ -598,7 +770,7 @@ func _show_outcome() -> void:
 	column.add_child(UiStyle.label("Job done!" if won else "Sorry, Boss…", 46, UiStyle.TEAL if won else UiStyle.CORAL))
 	column.add_child(UiStyle.label("Every problem sorted." if won else "Your Job Security ran out.", 22))
 	column.add_child(UiStyle.label("%s · Turn %d · Seed %d" % [engine.heroes[0].display_name, engine.turn_number, run_seed], 17, UiStyle.MUTED))
-	var replay: Button = UiStyle.button("Play again", _return_to_menu)
+	var replay: Button = UiStyle.button("Continue" if _run_mode else "Play again", continue_run if _run_mode else _return_to_menu)
 	column.add_child(replay)
 	replay.grab_focus()
 

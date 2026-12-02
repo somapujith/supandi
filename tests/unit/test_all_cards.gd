@@ -6,9 +6,8 @@ extends GutTest
 const Fixture := preload("res://tests/helpers/combat_fixture.gd")
 const ENEMIES := ["dummy", "dummy"]
 const SEED := 7
+## Enough Energy for any card (the content validator caps costs at 3).
 const START_ENERGY := 3
-## The longest Scheme is Scheme (3) (Long Con), so three more turns let every delayed effect go off.
-const LATER_TURNS := 3
 
 
 ## One card played alone at the start of a Job.
@@ -92,6 +91,26 @@ func _piles_holding(hero: HeroState, card: CardInstance) -> Array[String]:
 	return out
 
 
+## Turns after the play that let every delayed effect go off: the longest Scheme any card makes
+## (read from the data, so retuning a Scheme's timer does not break the test).
+func _later_turns() -> int:
+	var longest: int = 1
+	for entry: String in _all_entries():
+		longest = maxi(longest, _longest_scheme(Fixture.db().card_def(StringName(entry)).effects))
+	return longest
+
+
+func _longest_scheme(effects: Array[Dictionary]) -> int:
+	var longest: int = 0
+	for effect: Dictionary in effects:
+		if EffectData.op_of(effect) == &"scheme":
+			longest = maxi(longest, int(effect.get("turns", 0)))
+		for key: String in EffectData.NESTED_KEYS:
+			if effect.has(key):
+				longest = maxi(longest, _longest_scheme(EffectData.to_effects(effect[key])))
+	return longest
+
+
 func _count(events: Array[CombatEvent], type: String) -> int:
 	return Fixture.of_type(events, type).size()
 
@@ -157,17 +176,18 @@ func test_every_card_spends_its_energy_cost() -> void:
 
 
 func test_every_card_resolves_delayed_effects_over_later_turns() -> void:
+	var later_turns := _later_turns()
 	for entry: String in _all_entries():
 		var played := _play_alone(entry)
 		var combat := played.combat
 		var hero := combat.heroes[0]
 		var events: Array[CombatEvent] = played.events.duplicate()
-		for turn: int in LATER_TURNS:
+		for turn: int in later_turns:
 			assert_eq(combat.end_turn(0), CombatEngine.OK, "%s: end_turn %d" % [entry, turn + 1])
 			events.append_array(combat.take_events())
 		assert_eq(_count(events, "trigger_depth_exceeded"), 0, "%s: trigger depth exceeded later" % entry)
 		assert_eq(combat.phase, CombatEngine.Phase.HERO_TURN, "%s: a new hero turn started" % entry)
-		assert_eq(combat.turn_number, 1 + LATER_TURNS, "%s: turn number" % entry)
+		assert_eq(combat.turn_number, 1 + later_turns, "%s: turn number" % entry)
 		assert_true(hero.is_alive(), "%s: hero still in the Job" % entry)
 		assert_true(_card_count_is_kept(hero),
 			"%s: %d cards held after later turns, expected %d" % [entry, hero.card_count(), hero.def.deck.size() + hero.cards_created])

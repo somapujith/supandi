@@ -18,6 +18,9 @@ const TURNS := 3
 const MAX_COMMANDS := 300
 ## Streams a Job never draws from.
 const UNUSED_STREAMS: Array[StringName] = [&"map", &"card_rewards", &"loot", &"events"]
+## Enemies get this many times their rolled Trouble, so a whole team cannot sort every enemy before
+## the first enemy turn, whatever the card and enemy tuning (the script must reach enemy turns).
+const TROUBLE_FACTOR := 5
 
 
 # ---------------------------------------------------------------- tests
@@ -94,7 +97,7 @@ func _scripted_log(matchup: Dictionary, rng: RngService, noise: bool = false) ->
 	return lines
 
 
-## A started Job on the given RNG service, with starter decks.
+## A started Job on the given RNG service, with starter decks and sturdier enemies (TROUBLE_FACTOR).
 func _start_job(matchup: Dictionary, rng: RngService) -> CombatEngine:
 	var combat := CombatEngine.new(Fixture.db(), rng)
 	var loadouts: Array[HeroLoadout] = []
@@ -102,6 +105,9 @@ func _start_job(matchup: Dictionary, rng: RngService) -> CombatEngine:
 		loadouts.append(HeroLoadout.starter(Fixture.db(), StringName(str(hero_id))))
 	var encounter: EncounterDef = Fixture.db().encounters[StringName(str(matchup["encounter"]))]
 	combat.start(loadouts, encounter.enemies)
+	for enemy: EnemyState in combat.enemies:
+		enemy.max_hp *= TROUBLE_FACTOR
+		enemy.hp = enemy.max_hp
 	return combat
 
 

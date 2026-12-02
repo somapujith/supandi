@@ -25,6 +25,8 @@ Godot 4.7.2 is in `%LOCALAPPDATA%\Programs\Godot\`. For command-line runs use `G
 - Run tests headless (GUT 9.7.1): `godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json`. Exit code 0 means every test passed.
 - Run one test file: `godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit -gselect=test_x.gd -gexit`. Don't use `-gtest` here: `.gutconfig.json` is always read, so `-gtest` also runs every other test file. In PowerShell, quote the argument: `'-gselect=test_x.gd'`.
 - Simulate fights with a bot (every hero against every encounter): `godot --headless --path . -s res://tests/simulate_runs.gd -- --runs=20 --bot=greedy`. It exits with code 1 if any invariant breaks.
+- Simulate full Act 1 runs (map, rooms, rewards, save/load at every room): `godot --headless --path . -s res://tests/simulate_full_runs.gd -- --runs=20`. It exits with code 1 on any invariant break.
+- Tests must read tuning numbers from `ContentDb`, never hard-code them, so balance changes don't break tests.
 - Test helpers: `tests/helpers/combat_fixture.gd`. Test-only content (dummy enemies) lives in `tests/fixtures/data/`; never put test content in `data/`.
 
 ## Who does what (set by the user)

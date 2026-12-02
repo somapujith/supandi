@@ -1,5 +1,5 @@
 extends Control
-## Single-Job setup. All character and encounter information comes from ContentDb.
+## Run and Practice setup. All character and encounter information comes from ContentDb.
 
 var db: ContentDb
 var selected_hero: StringName = &""
@@ -9,6 +9,8 @@ var _encounter_buttons: Dictionary[StringName, Button] = {}
 var _seed_field: LineEdit
 var _error_label: Label
 var _start_button: Button
+var _new_run_button: Button
+var _continue_button: Button
 
 
 func _ready() -> void:
@@ -19,6 +21,8 @@ func _ready() -> void:
 	if not errors.is_empty():
 		_error_label.text = "Content could not be loaded. " + errors[0]
 		_start_button.disabled = true
+		_new_run_button.disabled = true
+		_continue_button.disabled = true
 		return
 	if not db.heroes.is_empty():
 		_select_hero(db.heroes.keys()[0])
@@ -32,6 +36,14 @@ func _build() -> void:
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(backdrop)
+	var scenery: TextureRect = TextureRect.new()
+	scenery.texture = load("res://assets/art/ui/main_menu.png") as Texture2D
+	scenery.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scenery.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	scenery.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	scenery.modulate = Color(1, 1, 1, 0.16)
+	scenery.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(scenery)
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "right", "top", "bottom"]:
@@ -45,10 +57,22 @@ func _build() -> void:
 	var title: Label = UiStyle.label("Sorry Boss", 56)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	masthead.add_child(title)
-	var stamp: Label = UiStyle.label("TOWN OFFICE\nSINGLE JOB", 20, UiStyle.TEAL)
+	_continue_button = UiStyle.button("Continue Run", _continue_run)
+	_continue_button.disabled = not RunSave.has_save()
+	_continue_button.visible = RunSave.has_save()
+	_continue_button.tooltip_text = "Resume your saved room. A Job restarts from its beginning." if not _continue_button.disabled else "Start a New Run to create a save."
+	masthead.add_child(_continue_button)
+	var stamp: Label = UiStyle.label("TOWN OFFICE\nACT ONE", 20, UiStyle.TEAL)
 	stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	stamp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	masthead.add_child(stamp)
+	var ensemble: TextureRect = TextureRect.new()
+	ensemble.texture = scenery.texture
+	ensemble.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ensemble.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ensemble.custom_minimum_size = Vector2(320, 180)
+	ensemble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	masthead.add_child(ensemble)
 	page.add_child(UiStyle.label("Clock in. Make Progress. Try to keep your Job Security.", 21, UiStyle.MUTED))
 	var body: HBoxContainer = HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -75,8 +99,8 @@ func _build() -> void:
 	var jobs_column: VBoxContainer = VBoxContainer.new()
 	jobs_column.add_theme_constant_override("separation", 12)
 	jobs_panel.add_child(jobs_column)
-	jobs_column.add_child(UiStyle.label("02   PICK A JOB", 22, UiStyle.TEAL))
-	jobs_column.add_child(UiStyle.label("One fight. Plenty of paperwork.", 17, UiStyle.MUTED))
+	jobs_column.add_child(UiStyle.label("PRACTICE FIGHT", 22, UiStyle.TEAL))
+	jobs_column.add_child(UiStyle.label("Optional: pick a Job to practise. New Run starts on the map.", 16, UiStyle.MUTED))
 	var jobs_scroll: ScrollContainer = ScrollContainer.new()
 	jobs_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	jobs_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -105,9 +129,9 @@ func _build() -> void:
 	var footer_row: HBoxContainer = HBoxContainer.new()
 	footer_row.add_theme_constant_override("separation", 16)
 	footer.add_child(footer_row)
-	footer_row.add_child(UiStyle.label("03   JOB SEED", 19, UiStyle.TEAL))
+	footer_row.add_child(UiStyle.label("RUN SEED", 19, UiStyle.TEAL))
 	_seed_field = LineEdit.new()
-	_seed_field.custom_minimum_size.x = 250
+	_seed_field.custom_minimum_size.x = 180
 	_seed_field.text = str(int(Time.get_unix_time_from_system()))
 	_seed_field.placeholder_text = "Whole-number seed"
 	_seed_field.tooltip_text = "Use the same hero, Job and seed to replay the same starting setup."
@@ -117,11 +141,14 @@ func _build() -> void:
 	_error_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_error_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer_row.add_child(_error_label)
-	_start_button = UiStyle.button("Start Job  >", _start_job)
-	_start_button.custom_minimum_size = Vector2(205, 54)
-	_start_button.add_theme_font_size_override("font_size", 24)
-	_start_button.add_theme_stylebox_override("normal", UiStyle.box(UiStyle.GOLD))
+	_start_button = UiStyle.button("Practice Fight", _start_job)
+	_start_button.custom_minimum_size = Vector2(155, 54)
 	footer_row.add_child(_start_button)
+	_new_run_button = UiStyle.button("New Run  >", _start_run)
+	_new_run_button.custom_minimum_size = Vector2(175, 54)
+	_new_run_button.add_theme_font_size_override("font_size", 24)
+	_new_run_button.add_theme_stylebox_override("normal", UiStyle.box(UiStyle.GOLD))
+	footer_row.add_child(_new_run_button)
 
 
 func _add_hero(grid: GridContainer, hero: HeroDef) -> void:
@@ -152,7 +179,7 @@ func _add_hero(grid: GridContainer, hero: HeroDef) -> void:
 	portrait.texture = load("res://assets/art/heroes/%s.png" % hero.id) as Texture2D
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.custom_minimum_size = Vector2(145, 160)
+	portrait.custom_minimum_size = Vector2(125, 130)
 	portrait.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	middle.add_child(portrait)
@@ -188,7 +215,51 @@ func _select_encounter(encounter_id: StringName) -> void:
 
 
 func _seed_submitted(_text: String) -> void:
-	_start_job()
+	_start_run()
+
+
+func _start_run() -> void:
+	if _new_run_button.disabled:
+		return
+	var seed_text: String = _seed_field.text.strip_edges()
+	if not seed_text.is_valid_int():
+		_error_label.text = "Please enter a whole-number seed."
+		_seed_field.grab_focus()
+		return
+	if not db.heroes.has(selected_hero):
+		_error_label.text = "Choose an employee first."
+		return
+	var screen: RunScreen = (load("res://scenes/run.tscn") as PackedScene).instantiate() as RunScreen
+	screen.start_new_run(db, seed_text.to_int(), selected_hero)
+	_open_run(screen)
+
+
+func _continue_run() -> void:
+	var saved_run: RunEngine = RunSave.load_run(db)
+	if saved_run == null:
+		RunSave.delete_save()
+		_continue_button.disabled = true
+		_continue_button.visible = false
+		_error_label.text = "That save could not be loaded and was removed. Start a New Run."
+		var toast: Label = UiStyle.label(_error_label.text, 20, UiStyle.PAPER)
+		toast.add_theme_stylebox_override("normal", UiStyle.box(UiStyle.INK, UiStyle.CORAL))
+		toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		toast.position = Vector2(28, 108)
+		toast.size = Vector2(800, 56)
+		add_child(toast)
+		var fade: Tween = create_tween()
+		fade.tween_interval(4.0)
+		fade.tween_callback(toast.queue_free)
+		return
+	var screen: RunScreen = (load("res://scenes/run.tscn") as PackedScene).instantiate() as RunScreen
+	screen.configure(db, saved_run)
+	_open_run(screen)
+
+
+func _open_run(screen: RunScreen) -> void:
+	get_tree().root.add_child(screen)
+	get_tree().current_scene = screen
+	queue_free()
 
 
 func _start_job() -> void:

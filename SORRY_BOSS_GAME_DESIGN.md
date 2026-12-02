@@ -194,14 +194,14 @@ A self-declared legend of the wilds who is much braver before anything bites bac
 
 ### 10.3 The Minister: "Leave it to me. I have a plan."
 A smooth-talking chief of paperwork whose schemes arrive fashionably late. **Mechanic: Schemes and Blame.** A **Scheme (N)** goes off at the start of your turn after N turns. If its target is already sorted, it picks a random living enemy. The Minister also hands Mishaps on to enemies as debuffs.
-- Job Security 70. **Trait: Paper Trail.** Whenever one of your Schemes goes off, gain 3 Cool Head.
+- Job Security 72. **Trait: Paper Trail.** Whenever one of your Schemes goes off, gain 3 Cool Head.
 - **Starting deck:** Issue Decree ×4, Make Excuses ×4, Cunning Plan, Delegate.
 
 | Card | Type | Rarity | Cost | Text (upgrade in brackets) |
 |---|---|---|---|---|
 | Issue Decree | Attack | starter | 1 | Make 6 (9) Progress. |
 | Make Excuses | Skill | starter | 1 | Gain 5 (8) Cool Head. |
-| Cunning Plan | Skill | starter | 1 | Scheme (2): make 14 (20) Progress on an enemy. |
+| Cunning Plan | Skill | starter | 1 | Scheme (2): make 16 (22) Progress on an enemy. |
 | Delegate | Skill | starter | 0 | Draw 2 (3) cards. Add a Mishap to your hand. |
 | Shift the Blame | Skill | common | 1 (0) | Exhaust every Mishap in your hand. For each, apply 1 Rattled and 1 Distracted to an enemy. |
 | Flattery | Skill | common | 1 | Apply 2 (3) Distracted. Draw 1 card. |
@@ -216,13 +216,13 @@ A smooth-talking chief of paperwork whose schemes arrive fashionably late. **Mec
 
 ### 10.4 The Crow: "Ooh. Shiny."
 A quick-witted courier crow with a stash of very important trinkets. **Mechanic: Shiny.** Cheap multi-hits, stealing Cool Head, and spending Shiny on bonus effects.
-- Job Security 65. **Trait: Magpie.** Start each Job with 2 Shiny.
+- Job Security 72. **Trait: Magpie.** Start each Job with 3 Shiny.
 - **Starting deck:** Peck ×4, Flutter ×4, Snatch, Show Off.
 
 | Card | Type | Rarity | Cost | Text (upgrade in brackets) |
 |---|---|---|---|---|
 | Peck | Attack | starter | 1 | Make 3 (4) Progress twice. |
-| Flutter | Skill | starter | 1 | Gain 5 (8) Cool Head. |
+| Flutter | Skill | starter | 1 | Gain 6 (9) Cool Head. |
 | Snatch | Attack | starter | 1 | Remove up to 5 (7) Cool Head from an enemy. Make 5 (7) Progress. Gain 1 Shiny. |
 | Show Off | Attack | starter | 1 | Make 6 (8) Progress. Spend 2 Shiny to make 8 (10) more. |
 | Peck Peck Peck | Attack | common | 1 | Make 2 Progress 4 (5) times. |
@@ -230,7 +230,7 @@ A quick-witted courier crow with a stash of very important trinkets. **Mechanic:
 | Hoard | Skill | common | 1 | Gain 4 (6) Cool Head. Gain 2 (3) Shiny. |
 | Glint | Skill | common | 0 | Draw 1 (2) card(s). Spend 1 Shiny to draw 2 more. |
 | Trinket Toss | Attack | common | 0 | Spend 1 Shiny to make 8 (11) Progress. |
-| Dive Bomb | Attack | uncommon | 2 | Make 16 (21) Progress. |
+| Dive Bomb | Attack | uncommon | 2 | Make 18 (24) Progress. |
 | Pilfer | Skill | uncommon | 1 | Remove up to 12 (16) Cool Head from an enemy. Gain 2 Shiny. |
 | Gleaming Nest | Power | uncommon | 1 (0) | At the start of your turn, gain 1 Shiny. |
 | Murder of Crows | Power | rare | 2 | At the start of your turn, make 3 (4) Progress on ALL enemies. |
@@ -261,7 +261,7 @@ Every Demand shows an intent (attack, defend, buff, debuff, mishap, or a combina
 ### 11.3 Boss Job
 | Enemy | Trouble | Passive | Demands (sequence) |
 |---|---|---|---|
-| The Inspector | 210 | **Unimpressed 2:** whenever any hero Says Sorry, gains 2 Focus. | Surprise Inspection (6 Pressure ×2 and a Mishap in the discard pile), Red Tape (gain 15 Cool Head; 2 Distracted on every hero), Surprise Inspection, Final Warning (26 Pressure). |
+| The Inspector | 200 | **Unimpressed 2:** whenever any hero Says Sorry, gains 2 Focus. | Surprise Inspection (6 Pressure ×2 and a Mishap in the discard pile), Red Tape (gain 15 Cool Head; 2 Distracted on every hero), Surprise Inspection, Final Warning (26 Pressure). |
 
 ## 12. Encounters (Act 1)
 - **Jobs:** Stubborn Goat; Angry Customer; Leaky Tap ×2; Rival Clerk; Office Pigeon ×3.
@@ -284,7 +284,7 @@ The user approved building M3 on 2026-12-03. The names below are Claude's and li
   - floor 9 is always a Bonus;
   - floor 15 is always a Tea Break;
   - floor 16 is the Boss Job.
-- **Other floors** pick a weighted type: Job 45, Office Gossip 22, Hard Job 16, Tea Break 12, Supply Room 5. Two rules apply:
+- **Other floors** pick a weighted type: Job 42, Office Gossip 22, Hard Job 16, Tea Break 12, Supply Room 8. Two rules apply:
   - Hard Jobs and Tea Breaks never appear before floor 6;
   - a node never has the same type as its parent when that type is Hard Job, Tea Break or Supply Room;
   - for the same reason, a floor just below a fixed floor never gets that fixed type when it is one of those three. For example, floor 14 is never a Tea Break.

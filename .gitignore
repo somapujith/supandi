@@ -11,3 +11,9 @@ desktop.ini
 
 # UI debug screenshots (src/ui/debug/capture_ui.gd)
 src/ui/debug/captures/
+
+# Debug render previews written by UI smoke scripts
+assets/art/cards/*_preview.png
+assets/art/cards/*_preview.png.import
+src/ui/components/fx/combat_preview.png
+src/ui/components/fx/combat_preview.png.import

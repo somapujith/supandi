@@ -7,7 +7,7 @@
     "paths": 6,
     "boss_floor": 16,
     "fixed_floors": {"1": "job", "9": "bonus", "15": "tea_break"},
-    "weights": {"job": 45, "gossip": 22, "hard_job": 16, "tea_break": 12, "supply_room": 5},
+    "weights": {"job": 42, "gossip": 22, "hard_job": 16, "tea_break": 12, "supply_room": 8},
     "min_floor": {"hard_job": 6, "tea_break": 6},
     "no_repeat_types": ["hard_job", "tea_break", "supply_room"]
   },

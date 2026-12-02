@@ -15,14 +15,14 @@ func test_new_run_starts_on_the_map_with_starting_pay_and_starter_decks() -> voi
 	var run := _run(["job"])
 	assert_eq(run.phase, RunEngine.Phase.MAP)
 	assert_eq(run.current_node, -1)
-	assert_eq(run.pay, 99)
+	assert_eq(run.pay, _starting_pay())
 	assert_eq(run.seed_value, 1)
 	assert_eq(run.act, 1)
 	assert_eq(run.heroes.size(), 1)
 	var hero := run.heroes[0]
 	assert_eq(hero.hero_id, &"helper")
-	assert_eq(hero.job_security, 80)
-	assert_eq(hero.max_job_security, 80)
+	assert_eq(hero.job_security, _job_security(&"helper"))
+	assert_eq(hero.max_job_security, _job_security(&"helper"))
 	assert_eq(hero.deck, Fixture.db().heroes[&"helper"].deck)
 	assert_true(hero.snacks.is_empty())
 	assert_true(run.perks.is_empty())
@@ -72,7 +72,7 @@ func test_job_fights_an_act_one_normal_encounter() -> void:
 	assert_eq(encounter.act, 1)
 	assert_eq(run.combat.phase, CombatEngine.Phase.HERO_TURN)
 	assert_eq(run.combat.heroes.size(), 1)
-	assert_eq(run.combat.heroes[0].hp, 80)
+	assert_eq(run.combat.heroes[0].hp, _job_security(&"helper"))
 	assert_eq(run.combat.enemies.size(), encounter.enemies.size())
 	for i: int in encounter.enemies.size():
 		assert_eq(run.combat.enemies[i].def.id, encounter.enemies[i])
@@ -170,24 +170,27 @@ func test_perk_statuses_reach_combat() -> void:
 	run.choose_node(0)
 	var hero := run.combat.heroes[0]
 	assert_eq(hero.stacks(&"perk_lucky_mug"), 1)
-	assert_eq(hero.stacks(&"focus"), 1, "Lucky Mug: start with 1 Focus")
-	assert_eq(hero.cool_head, 8, "Stress Ball: start with 8 Cool Head")
+	assert_eq(hero.stacks(&"focus"), _trigger_amount(&"perk_lucky_mug", &"apply_status"), "Lucky Mug: start with its Focus")
+	assert_eq(hero.cool_head, _trigger_amount(&"perk_stress_ball", &"cool_head"), "Stress Ball: start with its Cool Head")
 
 
 func test_heal_after_job_perk() -> void:
+	var max_job_security := _job_security(&"helper")
+	var heal: int = Fixture.db().perks[&"tea_flask"].heal_after_job
 	var run := _run(["job", "job"])
 	run.perks = [&"tea_flask"] as Array[StringName]
-	_enter_and_win(run, 0, 50)
-	assert_eq(run.heroes[0].job_security, 55, "Tea Flask: recover 5 after a won fight")
+	_enter_and_win(run, 0, max_job_security - 30)
+	assert_eq(run.heroes[0].job_security, mini(max_job_security, max_job_security - 30 + heal), "Tea Flask: recover its Job Security after a won fight")
 	run.leave_rewards()
-	_enter_and_win(run, 1, 78)
-	assert_eq(run.heroes[0].job_security, 80, "capped at max")
+	_enter_and_win(run, 1, max_job_security - 1)
+	assert_eq(run.heroes[0].job_security, max_job_security, "capped at max")
 
 
 # ================================================================ rewards: rolls
 
 func test_reward_pay_ranges_by_tier() -> void:
-	var ranges := {"job": [10, 20], "hard_job": [25, 35], "boss": [70, 80]}
+	var pay_config: Dictionary = _rewards_config()["pay"]
+	var ranges := {"job": pay_config["normal"], "hard_job": pay_config["hard"], "boss": pay_config["boss"]}
 	for node_type: String in ranges:
 		var low: int = 999
 		var high: int = 0
@@ -208,7 +211,8 @@ func test_pay_bonus_perk() -> void:
 		bonus.perks = [&"gold_star"] as Array[StringName]
 		_enter_and_win(bonus, 0)
 		var base := plain.rewards.pay
-		assert_eq(bonus.rewards.pay, base + floori(base * 25 / 100.0), "Gold Star: +25%% Pay (seed %d)" % seed_value)
+		var percent: int = Fixture.db().perks[&"gold_star"].pay_bonus_percent
+		assert_eq(bonus.rewards.pay, base + floori(base * percent / 100.0), "Gold Star: its bonus %% of Pay (seed %d)" % seed_value)
 
 
 func test_card_offers_are_distinct_and_from_the_heros_pool() -> void:
@@ -217,14 +221,14 @@ func test_card_offers_are_distinct_and_from_the_heros_pool() -> void:
 			var run := _run(["job"], seed_value, [hero_id])
 			_enter_and_win(run, 0)
 			var offers := run.rewards.offers(0)
-			assert_eq(offers.size(), 3, "%s: 3 card choices" % hero_id)
+			assert_eq(offers.size(), _card_choices(), "%s: card_choices offers" % hero_id)
 			var unique: Dictionary = {}
 			for card_id: StringName in offers:
 				unique[card_id] = true
 				var card := Fixture.db().card_def(card_id)
 				assert_eq(card.hero, StringName(hero_id), "%s offered own card" % hero_id)
 				assert_does_not_have([&"starter", &"special"], card.rarity, "%s: no starter or special cards" % hero_id)
-			assert_eq(unique.size(), 3, "%s: offers are different cards" % hero_id)
+			assert_eq(unique.size(), _card_choices(), "%s: offers are different cards" % hero_id)
 
 
 func test_normal_offers_follow_the_rarity_weights() -> void:
@@ -234,27 +238,35 @@ func test_normal_offers_follow_the_rarity_weights() -> void:
 		_enter_and_win(run, 0)
 		for card_id: StringName in run.rewards.offers(0):
 			counts[Fixture.db().card_def(card_id).rarity] += 1
-	assert_gt(counts[&"common"], counts[&"uncommon"], "common 60 beats uncommon 37")
-	assert_gt(counts[&"uncommon"], counts[&"rare"], "uncommon 37 beats rare 3")
+	# The rarities from most to least likely by their normal weights: the counts follow that order.
+	var weights: Dictionary = _rewards_config()["rarity_weights"]["normal"]
+	var by_weight: Array[StringName] = [&"common", &"uncommon", &"rare"]
+	by_weight.sort_custom(func(a: StringName, b: StringName) -> bool:
+		return int(weights.get(String(a), 0)) > int(weights.get(String(b), 0)))
+	for i: int in by_weight.size() - 1:
+		var more := by_weight[i]
+		var fewer := by_weight[i + 1]
+		assert_gt(counts[more], counts[fewer], "%s %d beats %s %d" % [more, int(weights.get(String(more), 0)), fewer, int(weights.get(String(fewer), 0))])
 
 
 func test_boss_offers_rare_cards_and_falls_back_when_rares_run_out() -> void:
+	var choices := _card_choices()
+	var helper_rares := _rare_pool(&"helper")
+	var hunter_rares := _rare_pool(&"hunter")
 	for seed_value: int in range(1, 6):
 		var helper := _run(["boss"], seed_value, ["helper"])
 		_enter_and_win(helper, 0)
-		for card_id: StringName in helper.rewards.offers(0):
-			assert_eq(Fixture.db().card_def(card_id).rarity, &"rare", "Helper has 3 rares: all offers rare")
-		# The Hunter has only 2 rare cards, so the third offer falls back to another rarity.
+		assert_eq(_rares_in(helper.rewards.offers(0)), mini(choices, helper_rares.size()),
+			"Helper offers rares while it has them (%d rares)" % helper_rares.size())
+		# When the Hunter has fewer rare cards than choices, the rest of the offers fall back to another rarity.
 		var hunter := _run(["boss"], seed_value, ["hunter"])
 		_enter_and_win(hunter, 0)
 		var offers := hunter.rewards.offers(0)
-		assert_eq(offers.size(), 3)
-		var rares: int = 0
-		for card_id: StringName in offers:
-			if Fixture.db().card_def(card_id).rarity == &"rare":
-				rares += 1
-		assert_eq(rares, 2, "both Hunter rares offered, then a fallback card")
-		assert_true(offers.has(&"hunter_legendary_hunt") and offers.has(&"hunter_big_game"))
+		assert_eq(offers.size(), choices)
+		assert_eq(_rares_in(offers), mini(choices, hunter_rares.size()), "every Hunter rare offered, then fallback cards")
+		if hunter_rares.size() <= choices:
+			for rare_id: StringName in hunter_rares:
+				assert_true(offers.has(rare_id), "%s offered" % rare_id)
 
 
 func test_snack_drops_only_with_a_free_slot() -> void:
@@ -266,10 +278,16 @@ func test_snack_drops_only_with_a_free_slot() -> void:
 			drops += 1
 			assert_true(Fixture.db().snacks.has(run.rewards.snacks[0]))
 		var full := _run(["job"], seed_value)
-		full.heroes[0].snacks = [&"hot_tea", &"hot_tea", &"hot_tea"] as Array[StringName]
+		full.heroes[0].snacks = _full_snack_slots()
 		_enter_and_win(full, 0)
 		assert_eq(full.rewards.snacks[0], &"", "no Snack when every slot is full")
-	assert_between(drops, 1, SEEDS - 1, "40% chance: some fights drop a Snack, some do not")
+	var chance := int(_rewards_config()["snack_chance_percent"])
+	if chance >= 100:
+		assert_eq(drops, SEEDS, "a certain Snack drops every time")
+	elif chance <= 0:
+		assert_eq(drops, 0, "no chance, no Snack")
+	else:
+		assert_between(drops, 1, SEEDS - 1, "%d%% chance: some fights drop a Snack, some do not" % chance)
 
 
 func test_perk_only_after_a_hard_job_and_never_one_already_owned() -> void:
@@ -299,12 +317,12 @@ func test_claim_pay() -> void:
 	run.take_events()
 	var amount := run.rewards.pay
 	assert_eq(run.claim_pay(), RunEngine.OK)
-	assert_eq(run.pay, 99 + amount)
+	assert_eq(run.pay, _starting_pay() + amount)
 	var changed := _of_type(run.take_events(), &"pay_changed")
 	assert_eq(changed.size(), 1)
 	assert_eq(changed[0].data["delta"], amount)
 	assert_eq(run.claim_pay(), RunEngine.ERR_ALREADY_DONE)
-	assert_eq(run.pay, 99 + amount)
+	assert_eq(run.pay, _starting_pay() + amount)
 
 
 func test_pick_card_and_skip_card() -> void:
@@ -313,15 +331,16 @@ func test_pick_card_and_skip_card() -> void:
 	assert_eq(run.skip_card(0), RunEngine.ERR_WRONG_PHASE)
 	_enter_and_win(run, 0)
 	var offers := run.rewards.offers(0)
+	var deck_size := _starter_deck_size(&"helper")
 	assert_eq(run.pick_card(1, 0), RunEngine.ERR_BAD_HERO)
 	assert_eq(run.pick_card(-1, 0), RunEngine.ERR_BAD_HERO)
-	assert_eq(run.pick_card(0, 3), RunEngine.ERR_BAD_INDEX)
+	assert_eq(run.pick_card(0, offers.size()), RunEngine.ERR_BAD_INDEX)
 	assert_eq(run.pick_card(0, -1), RunEngine.ERR_BAD_INDEX)
-	assert_eq(run.heroes[0].deck.size(), 10, "nothing changed on error")
+	assert_eq(run.heroes[0].deck.size(), deck_size, "nothing changed on error")
 	run.take_events()
 	assert_eq(run.pick_card(0, 1), RunEngine.OK)
-	assert_eq(run.heroes[0].deck.size(), 11)
-	assert_eq(run.heroes[0].deck[10], offers[1])
+	assert_eq(run.heroes[0].deck.size(), deck_size + 1)
+	assert_eq(run.heroes[0].deck[deck_size], offers[1])
 	assert_eq(_of_type(run.take_events(), &"card_added").size(), 1)
 	assert_eq(run.pick_card(0, 0), RunEngine.ERR_ALREADY_DONE, "one card per hero")
 	assert_eq(run.skip_card(0), RunEngine.ERR_ALREADY_DONE)
@@ -329,7 +348,7 @@ func test_pick_card_and_skip_card() -> void:
 	var skipper := _run(["job"])
 	_enter_and_win(skipper, 0)
 	assert_eq(skipper.skip_card(0), RunEngine.OK)
-	assert_eq(skipper.heroes[0].deck.size(), 10)
+	assert_eq(skipper.heroes[0].deck.size(), _starter_deck_size(&"helper"))
 	assert_eq(skipper.pick_card(0, 0), RunEngine.ERR_ALREADY_DONE)
 
 
@@ -337,7 +356,7 @@ func test_claim_snack() -> void:
 	var run := _run_with_snack_drop()
 	var snack_id := run.rewards.snacks[0]
 	assert_eq(run.claim_snack(1), RunEngine.ERR_BAD_HERO)
-	run.heroes[0].snacks = [&"hot_tea", &"hot_tea", &"hot_tea"] as Array[StringName]
+	run.heroes[0].snacks = _full_snack_slots()
 	assert_eq(run.claim_snack(0), RunEngine.ERR_NO_SLOT)
 	run.heroes[0].snacks.clear()
 	run.take_events()
@@ -347,7 +366,7 @@ func test_claim_snack() -> void:
 	assert_eq(run.claim_snack(0), RunEngine.ERR_ALREADY_DONE)
 
 	var no_drop := _run(["job"])
-	no_drop.heroes[0].snacks = [&"hot_tea", &"hot_tea", &"hot_tea"] as Array[StringName]
+	no_drop.heroes[0].snacks = _full_snack_slots()
 	_enter_and_win(no_drop, 0)
 	no_drop.heroes[0].snacks.clear()
 	assert_eq(no_drop.claim_snack(0), RunEngine.ERR_BAD_INDEX, "no Snack dropped")
@@ -376,8 +395,8 @@ func test_leave_rewards_drops_unclaimed_rewards() -> void:
 	assert_eq(run.leave_rewards(), RunEngine.OK)
 	assert_eq(run.phase, RunEngine.Phase.MAP)
 	assert_null(run.rewards)
-	assert_eq(run.pay, 99, "unclaimed Pay is lost")
-	assert_eq(run.heroes[0].deck.size(), 10)
+	assert_eq(run.pay, _starting_pay(), "unclaimed Pay is lost")
+	assert_eq(run.heroes[0].deck.size(), _starter_deck_size(&"helper"))
 	assert_eq(run.claim_pay(), RunEngine.ERR_WRONG_PHASE)
 	assert_eq(_node_ids(run.available_nodes()), [1] as Array[int])
 
@@ -432,7 +451,7 @@ func test_heroes_who_are_out_skip_fights_and_rewards() -> void:
 	assert_eq(run.heroes[1].job_security, 30, "synced back to the right hero")
 	assert_eq(run.heroes[0].job_security, 0)
 	assert_true(run.rewards.offers(0).is_empty())
-	assert_eq(run.rewards.offers(1).size(), 3)
+	assert_eq(run.rewards.offers(1).size(), _card_choices())
 	for card_id: StringName in run.rewards.offers(1):
 		assert_eq(Fixture.db().card_def(card_id).hero, &"hunter")
 	assert_eq(run.pick_card(0, 0), RunEngine.ERR_BAD_HERO)
@@ -444,14 +463,15 @@ func test_two_heroes_fight_together_with_their_own_loadouts() -> void:
 	run.heroes[1].job_security = 40
 	run.choose_node(0)
 	assert_eq(run.combat.heroes.size(), 2)
-	assert_eq(run.combat.heroes[0].hp, 80)
+	assert_eq(run.combat.heroes[0].hp, Fixture.db().heroes[&"helper"].job_security)
 	assert_eq(run.combat.heroes[1].hp, 40)
-	assert_eq(run.combat.heroes[1].max_hp, 65)
+	assert_eq(run.combat.heroes[1].max_hp, Fixture.db().heroes[&"crow"].job_security)
 
 
 # ================================================================ full run
 
 func test_full_scripted_run_from_first_job_to_boss_win() -> void:
+	var deck_size := _starter_deck_size(&"helper")
 	var run := _run(FULL_PATH, 11)
 	# Job -> rewards
 	assert_eq(run.choose_node(0), RunEngine.OK)
@@ -462,21 +482,25 @@ func test_full_scripted_run_from_first_job_to_boss_win() -> void:
 	assert_eq(run.claim_pay(), RunEngine.OK)
 	assert_eq(run.pick_card(0, 0), RunEngine.OK)
 	assert_eq(run.leave_rewards(), RunEngine.OK)
-	assert_eq(run.heroes[0].deck.size(), 11)
-	assert_gt(run.pay, 99)
+	assert_eq(run.heroes[0].deck.size(), deck_size + 1)
+	assert_gt(run.pay, _starting_pay())
 	# Tea Break
+	var first_card := run.heroes[0].deck[0]
 	assert_eq(run.choose_node(1), RunEngine.OK)
 	assert_eq(run.phase, RunEngine.Phase.TEA_BREAK)
 	assert_eq(run.upgrade_card(0, 0), RunEngine.OK)
 	assert_eq(run.phase, RunEngine.Phase.MAP)
-	assert_eq(run.heroes[0].deck[0], &"helper_get_to_it+")
+	assert_eq(run.heroes[0].deck[0], StringName(String(first_card) + "+"))
 	# Supply Room: remove a card
 	assert_eq(run.choose_node(2), RunEngine.OK)
 	assert_eq(run.phase, RunEngine.Phase.SUPPLY_ROOM)
+	var removal_price := int(_shop_config()["removal_price"])
+	assert_eq(run.shop.removal_price, removal_price, "the first removal costs the base price")
+	run.pay = maxi(run.pay, removal_price)
 	var pay_before := run.pay
 	assert_eq(run.remove_card(0, 4), RunEngine.OK)
-	assert_eq(run.pay, pay_before - 75)
-	assert_eq(run.heroes[0].deck.size(), 10)
+	assert_eq(run.pay, pay_before - removal_price)
+	assert_eq(run.heroes[0].deck.size(), deck_size)
 	assert_eq(run.leave_shop(), RunEngine.OK)
 	# Office Gossip
 	assert_eq(run.choose_node(3), RunEngine.OK)
@@ -557,6 +581,68 @@ func test_rewards_and_shop_round_trip_through_a_dictionary() -> void:
 
 
 # ================================================================ helpers
+
+## Tuning read from the data, so rebalancing it does not break the tests.
+func _starting_pay() -> int:
+	return int(Fixture.db().run_config["starting_pay"])
+
+
+func _rewards_config() -> Dictionary:
+	return Fixture.db().run_config["rewards"]
+
+
+func _shop_config() -> Dictionary:
+	return Fixture.db().run_config["shop"]
+
+
+func _card_choices() -> int:
+	return int(_rewards_config()["card_choices"])
+
+
+func _job_security(hero_id: StringName) -> int:
+	var hero: HeroDef = Fixture.db().heroes[hero_id]
+	return hero.job_security
+
+
+func _starter_deck_size(hero_id: StringName) -> int:
+	var hero: HeroDef = Fixture.db().heroes[hero_id]
+	return hero.deck.size()
+
+
+## The amount of the first trigger effect with this op on a (Perk) status.
+func _trigger_amount(status_id: StringName, op: StringName) -> int:
+	var status: StatusDef = Fixture.db().statuses[status_id]
+	for trigger: StatusTrigger in status.triggers:
+		for effect: Dictionary in trigger.effects:
+			if EffectData.op_of(effect) == op:
+				return int(effect["amount"])
+	return 0
+
+
+## A Snack list that fills every snack slot.
+func _full_snack_slots() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for i: int in int(Fixture.db().run_config["snack_slots"]):
+		out.append(&"hot_tea")
+	return out
+
+
+## A hero's rare cards that can be offered as rewards.
+func _rare_pool(hero_id: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for card: CardDef in Fixture.db().cards_for_hero(hero_id):
+		if card.rarity == &"rare" and card.type != &"mishap":
+			out.append(card.id)
+	return out
+
+
+func _rares_in(offers: Array[StringName]) -> int:
+	var count: int = 0
+	for card_id: StringName in offers:
+		if Fixture.db().card_def(card_id).rarity == &"rare":
+			count += 1
+	return count
+
 
 func _run(types: Array, seed_value: int = 1, hero_ids: Array = ["helper"]) -> RunEngine:
 	return RunEngine.new(Fixture.db(), seed_value, _ids(hero_ids), _line_map(types))

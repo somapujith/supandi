@@ -31,8 +31,12 @@ func test_upgraded_entry_uses_overrides() -> void:
 	var upgraded := db.card_def(&"helper_get_to_it+")
 	assert_false(base.is_upgraded)
 	assert_true(upgraded.is_upgraded)
-	assert_eq(int(upgraded.effects[0]["amount"]), 9)
-	assert_eq(int(base.effects[0]["amount"]), 6, "base card is unchanged")
+	# The amounts come from the card's own JSON, so retuning it does not break the test.
+	var upgrade_overrides: Dictionary = base.source["upgrade"]
+	var upgraded_effect: Dictionary = (upgrade_overrides["effects"] as Array)[0]
+	var base_effect: Dictionary = (base.source["effects"] as Array)[0]
+	assert_eq(int(upgraded.effects[0]["amount"]), int(upgraded_effect["amount"]), "the upgrade's amount")
+	assert_eq(int(base.effects[0]["amount"]), int(base_effect["amount"]), "base card is unchanged")
 	assert_same(upgraded, db.card_def(&"helper_get_to_it+"), "upgraded form is cached")
 
 

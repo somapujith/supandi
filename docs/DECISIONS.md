@@ -2,6 +2,23 @@
 
 Newest first. Each entry says what was decided, why, and who decided.
 
+## 2026-12-03: Save format and full-run balance pass
+- Decided by: Claude.
+- **Save format (version 1):**
+  - every run field is stored as plain JSON;
+  - the seed and all RNG stream states are decimal strings, because JSON numbers lose 64-bit precision;
+  - the phase is stored by name;
+  - `visited_nodes` records the path taken, for the map screen.
+- **Loading:** every value is checked, and bad data returns null with `RunSave.last_error` set, so a bad save never crashes the game.
+- **Fights:** a fight is not saved mid-turn. A save made mid-fight holds the RNG state from the start of the fight, and `RunEngine.restart_combat()` replays it identically.
+- **Balance:** a full-run bot (`tests/simulate_full_runs.gd`, 100 runs per hero) first won Hunter 62%, Helper 35%, Minister 20%, Crow 0%. The changes:
+  - Crow: Job Security 72, Magpie gives 3 Shiny, Flutter gives 6 Cool Head, Dive Bomb makes 18 Progress;
+  - Minister: Job Security 72, Cunning Plan makes 16 Progress;
+  - The Inspector: Trouble 200;
+  - Supply Room weight raised to 8, because Pay was going unspent.
+- **Result after the changes:** Hunter 67%, Helper 50%, Minister 40%, Crow 20%; the boss wins about 49% of its fights. The bot drafts naively, so these are lower bounds and mainly show the ranking. The Crow is still the weakest: revisit it in M5.
+- **Tests:** tests now read card numbers from data instead of hard-coding them, so tuning no longer breaks them.
+
 ## 2026-12-03: Run engine rules the spec left open
 - Decided by: Claude, from the run-engine agent's report.
 - **Event effects:** they apply to every living hero. Raising max Job Security also raises current Job Security, and an event can knock a hero out.

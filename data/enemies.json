@@ -90,7 +90,7 @@
       ]
     },
     {
-      "id": "the_inspector", "name": "The Inspector", "trouble": [210, 210], "statuses": {"unimpressed": 2},
+      "id": "the_inspector", "name": "The Inspector", "trouble": [200, 200], "statuses": {"unimpressed": 2},
       "ai": {"type": "sequence", "order": ["surprise_inspection", "red_tape", "surprise_inspection", "final_warning"]},
       "moves": [
         {"id": "surprise_inspection", "name": "Surprise Inspection", "intent": "attack_mishap",

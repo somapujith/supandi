@@ -34,6 +34,8 @@ var act: int = 1
 var act_map: ActMap
 ## The node the team is in; -1 before the first move.
 var current_node: int = -1
+## Every node entered this act, in order (for the map's visited path).
+var visited_nodes: Array[int] = []
 var heroes: Array[RunHero] = []
 var pay: int = 0
 var perks: Array[StringName] = []
@@ -106,6 +108,7 @@ func choose_node(node_id: int) -> StringName:
 		return ERR_BAD_NODE
 
 	current_node = node_id
+	visited_nodes.append(node_id)
 	_emit(&"node_entered", {"node": node_id, "type": String(target.type), "floor": target.floor_number})
 	if tier != &"":
 		_start_fight(tier)
@@ -153,6 +156,19 @@ func finish_combat() -> StringName:
 	_heal_after_job()
 	_roll_rewards(db.encounters[current_encounter].tier)
 	_set_phase(Phase.REWARDS)
+	return OK
+
+
+## Builds the fight in progress again from its start, for a save loaded mid-fight (spec 16.5): the
+## RNG goes back to combat_rng_state, so the fight plays out exactly as it did. RunSave calls this
+## after restoring the run's fields. Emits the events of a fight start, like entering the node did.
+func restart_combat() -> StringName:
+	if phase != Phase.COMBAT:
+		return ERR_WRONG_PHASE
+	if combat_rng_state.is_empty() or not db.encounters.has(current_encounter):
+		return ERR_REQUIREMENT
+	rng.set_state(combat_rng_state)
+	_begin_combat()
 	return OK
 
 

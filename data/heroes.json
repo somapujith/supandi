@@ -13,13 +13,13 @@
                "hunter_tall_tale", "hunter_bear_trap"]
     },
     {
-      "id": "minister", "name": "The Minister", "job_security": 70, "trait": "paper_trail",
+      "id": "minister", "name": "The Minister", "job_security": 72, "trait": "paper_trail",
       "deck": ["minister_issue_decree", "minister_issue_decree", "minister_issue_decree", "minister_issue_decree",
                "minister_make_excuses", "minister_make_excuses", "minister_make_excuses", "minister_make_excuses",
                "minister_cunning_plan", "minister_delegate"]
     },
     {
-      "id": "crow", "name": "The Crow", "job_security": 65, "trait": "magpie",
+      "id": "crow", "name": "The Crow", "job_security": 72, "trait": "magpie",
       "deck": ["crow_peck", "crow_peck", "crow_peck", "crow_peck",
                "crow_flutter", "crow_flutter", "crow_flutter", "crow_flutter",
                "crow_snatch", "crow_show_off"]

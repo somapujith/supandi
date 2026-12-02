@@ -10,6 +10,31 @@ const CORAL: Color = Color("d95c48")
 const GOLD: Color = Color("efb744")
 const MUTED: Color = Color("776e65")
 
+# Presentation palettes, independent of card type and gameplay eligibility.
+const HERO_ACCENTS: Dictionary[StringName, Color] = {
+	&"helper": Color("cf583e"),
+	&"hunter": Color("39784d"),
+	&"minister": Color("956319"),
+	&"crow": Color("65528e"),
+	&"neutral": Color("177c79"),
+}
+const RARITY_COLORS: Dictionary[StringName, Color] = {
+	&"starter": Color("a49a88"),
+	&"common": Color("f4ebd4"),
+	&"uncommon": Color("48af9a"),
+	&"rare": Color("edb13b"),
+	&"special": Color("b57ad1"),
+}
+
+
+static func hero_accent(hero: StringName) -> Color:
+	return HERO_ACCENTS.get(hero, HERO_ACCENTS[&"neutral"])
+
+
+static func rarity_color(rarity: StringName) -> Color:
+	return RARITY_COLORS.get(rarity, RARITY_COLORS[&"special"])
+
+
 static func box(fill: Color = PAPER, border: Color = INK, radius: int = 10) -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
 	style.bg_color = fill

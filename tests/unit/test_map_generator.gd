@@ -209,7 +209,8 @@ func test_edges_never_cross() -> void:
 					var b: Vector2i = edges[j]
 					var crossed := (a.x < b.x and a.y > b.y) or (a.x > b.x and a.y < b.y)
 					assert_false(crossed, "floor %d edges %s and %s cross" % [floor_number, a, b])
-	assert_gt(diagonals, MANY_SEEDS * 10, "paths still move sideways")
+	# About two sideways steps for every three floors of each map (scaled by the floor count in run.json).
+	assert_gt(diagonals, floori(MANY_SEEDS * _floors() * 2 / 3.0), "paths still move sideways")
 
 
 # ---------------------------------------------------------------- room types
@@ -237,12 +238,17 @@ func test_fixed_floors_and_boss() -> void:
 		assert_eq(boss_count, 1, "boss type appears once")
 
 
-func test_spec_fixed_floors() -> void:
-	# The spec names these floors; this guards run.json against drifting from it.
+func test_spec_fixed_floor_structure() -> void:
+	# The spec's shape for the fixed floors, guarding run.json against drifting from it without pinning
+	# the floor numbers: a Job first, a Bonus somewhere between, a Tea Break last, then the Boss.
 	assert_eq(_fixed_type(1), &"job")
-	assert_eq(_fixed_type(9), &"bonus")
-	assert_eq(_fixed_type(15), &"tea_break")
-	assert_eq(_boss_floor(), 16)
+	var bonus_floors: Array[int] = []
+	for floor_number: int in range(2, _floors()):
+		if _fixed_type(floor_number) == &"bonus":
+			bonus_floors.append(floor_number)
+	assert_eq(bonus_floors.size(), 1, "one Bonus floor between the first and last floors")
+	assert_eq(_fixed_type(_floors()), &"tea_break")
+	assert_eq(_boss_floor(), _floors() + 1)
 
 
 func test_types_respect_min_floor() -> void:

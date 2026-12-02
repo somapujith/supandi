@@ -38,9 +38,9 @@
      "triggers": [{"on": "scheme_resolved", "scope": "self",
                    "effects": [{"op": "cool_head", "amount": 3, "target": "self"}]}]},
     {"id": "magpie", "name": "Magpie", "kind": "trait", "decay": "none",
-     "text": "Start each Job with 2 Shiny.",
+     "text": "Start each Job with 3 Shiny.",
      "triggers": [{"on": "combat_start", "scope": "self",
-                   "effects": [{"op": "apply_status", "status": "shiny", "amount": 2, "target": "self"}]}]},
+                   "effects": [{"op": "apply_status", "status": "shiny", "amount": 3, "target": "self"}]}]},
 
     {"id": "eager_to_please", "name": "Eager to Please", "kind": "power", "decay": "none",
      "text": "Whenever you gain Sorry, gain Cool Head equal to the stacks.",

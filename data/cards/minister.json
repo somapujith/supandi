@@ -11,12 +11,12 @@
      "upgrade": {"text": "Gain 8 Cool Head.", "effects": [{"op": "cool_head", "amount": 8, "target": "self"}]}},
 
     {"id": "minister_cunning_plan", "name": "Cunning Plan", "hero": "minister", "type": "skill", "rarity": "starter", "cost": 1,
-     "text": "Scheme (2): make 14 Progress on an enemy.",
+     "text": "Scheme (2): make 16 Progress on an enemy.",
      "effects": [{"op": "scheme", "turns": 2, "target": "enemy",
-                  "effects": [{"op": "progress", "amount": 14, "target": "enemy"}]}],
-     "upgrade": {"text": "Scheme (2): make 20 Progress on an enemy.",
+                  "effects": [{"op": "progress", "amount": 16, "target": "enemy"}]}],
+     "upgrade": {"text": "Scheme (2): make 22 Progress on an enemy.",
                  "effects": [{"op": "scheme", "turns": 2, "target": "enemy",
-                              "effects": [{"op": "progress", "amount": 20, "target": "enemy"}]}]}},
+                              "effects": [{"op": "progress", "amount": 22, "target": "enemy"}]}]}},
 
     {"id": "minister_delegate", "name": "Delegate", "hero": "minister", "type": "skill", "rarity": "starter", "cost": 0,
      "text": "Draw 2 cards. Add a Mishap to your hand.",
