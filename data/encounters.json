@@ -1,0 +1,12 @@
+{
+  "encounters": [
+    {"id": "goat", "act": 1, "tier": "normal", "enemies": ["stubborn_goat"]},
+    {"id": "customer", "act": 1, "tier": "normal", "enemies": ["angry_customer"]},
+    {"id": "taps", "act": 1, "tier": "normal", "enemies": ["leaky_tap", "leaky_tap"]},
+    {"id": "clerk", "act": 1, "tier": "normal", "enemies": ["rival_clerk"]},
+    {"id": "pigeons", "act": 1, "tier": "normal", "enemies": ["pigeon", "pigeon", "pigeon"]},
+    {"id": "auditor", "act": 1, "tier": "hard", "enemies": ["the_auditor"]},
+    {"id": "bull", "act": 1, "tier": "hard", "enemies": ["runaway_bull"]},
+    {"id": "inspector", "act": 1, "tier": "boss", "enemies": ["the_inspector"]}
+  ]
+}

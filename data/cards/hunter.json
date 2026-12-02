@@ -1,0 +1,93 @@
+{
+  "cards": [
+    {"id": "hunter_fire", "name": "Fire!", "hero": "hunter", "type": "attack", "rarity": "starter", "cost": 1,
+     "text": "Make 6 Progress.",
+     "effects": [{"op": "progress", "amount": 6, "target": "enemy"}],
+     "upgrade": {"text": "Make 9 Progress.", "effects": [{"op": "progress", "amount": 9, "target": "enemy"}]}},
+
+    {"id": "hunter_take_cover", "name": "Take Cover", "hero": "hunter", "type": "skill", "rarity": "starter", "cost": 1,
+     "text": "Gain 5 Cool Head.",
+     "effects": [{"op": "cool_head", "amount": 5, "target": "self"}],
+     "upgrade": {"text": "Gain 8 Cool Head.", "effects": [{"op": "cool_head", "amount": 8, "target": "self"}]}},
+
+    {"id": "hunter_tall_tale", "name": "Tall Tale", "hero": "hunter", "type": "skill", "rarity": "starter", "cost": 1,
+     "text": "Gain 2 Bravado. Draw 1 card.",
+     "effects": [{"op": "apply_status", "status": "bravado", "amount": 2, "target": "self"}, {"op": "draw", "amount": 1}],
+     "upgrade": {"text": "Gain 3 Bravado. Draw 1 card.",
+                 "effects": [{"op": "apply_status", "status": "bravado", "amount": 3, "target": "self"}, {"op": "draw", "amount": 1}]}},
+
+    {"id": "hunter_bear_trap", "name": "Bear Trap", "hero": "hunter", "type": "skill", "rarity": "starter", "cost": 1,
+     "text": "Set a 10 Trap on an enemy.",
+     "effects": [{"op": "apply_status", "status": "trapped", "amount": 10, "target": "enemy"}],
+     "upgrade": {"text": "Set a 14 Trap on an enemy.",
+                 "effects": [{"op": "apply_status", "status": "trapped", "amount": 14, "target": "enemy"}]}},
+
+    {"id": "hunter_double_barrel", "name": "Double Barrel", "hero": "hunter", "type": "attack", "rarity": "common", "cost": 1,
+     "text": "Make 4 Progress twice.",
+     "effects": [{"op": "progress", "amount": 4, "hits": 2, "target": "enemy"}],
+     "upgrade": {"text": "Make 5 Progress twice.", "effects": [{"op": "progress", "amount": 5, "hits": 2, "target": "enemy"}]}},
+
+    {"id": "hunter_brag", "name": "Brag", "hero": "hunter", "type": "skill", "rarity": "common", "cost": 0,
+     "text": "Gain 2 Bravado. Add a Mishap to your discard pile.",
+     "effects": [{"op": "apply_status", "status": "bravado", "amount": 2, "target": "self"},
+                 {"op": "add_mishap", "amount": 1, "pile": "discard", "target": "self"}],
+     "upgrade": {"text": "Gain 3 Bravado. Add a Mishap to your discard pile.",
+                 "effects": [{"op": "apply_status", "status": "bravado", "amount": 3, "target": "self"},
+                             {"op": "add_mishap", "amount": 1, "pile": "discard", "target": "self"}]}},
+
+    {"id": "hunter_camouflage", "name": "Camouflage", "hero": "hunter", "type": "skill", "rarity": "common", "cost": 1,
+     "keywords": ["retain"], "text": "Gain 8 Cool Head. Retain.",
+     "effects": [{"op": "cool_head", "amount": 8, "target": "self"}],
+     "upgrade": {"text": "Gain 11 Cool Head. Retain.", "effects": [{"op": "cool_head", "amount": 11, "target": "self"}]}},
+
+    {"id": "hunter_wild_shot", "name": "Wild Shot", "hero": "hunter", "type": "attack", "rarity": "common", "cost": 1,
+     "text": "Make 4 Progress on a random enemy 3 times.",
+     "effects": [{"op": "progress", "amount": 4, "hits": 3, "target": "random_enemy"}],
+     "upgrade": {"text": "Make 4 Progress on a random enemy 4 times.",
+                 "effects": [{"op": "progress", "amount": 4, "hits": 4, "target": "random_enemy"}]}},
+
+    {"id": "hunter_lure", "name": "Lure", "hero": "hunter", "type": "skill", "rarity": "common", "cost": 1,
+     "text": "Apply 2 Rattled. Set a 5 Trap.",
+     "effects": [{"op": "apply_status", "status": "rattled", "amount": 2, "target": "enemy"},
+                 {"op": "apply_status", "status": "trapped", "amount": 5, "target": "enemy"}],
+     "upgrade": {"text": "Apply 3 Rattled. Set a 7 Trap.",
+                 "effects": [{"op": "apply_status", "status": "rattled", "amount": 3, "target": "enemy"},
+                             {"op": "apply_status", "status": "trapped", "amount": 7, "target": "enemy"}]}},
+
+    {"id": "hunter_trophy_shot", "name": "Trophy Shot", "hero": "hunter", "type": "attack", "rarity": "uncommon", "cost": 2,
+     "text": "Make 12 Progress. If this sorts the enemy, gain 1 Energy and draw 2 cards.",
+     "effects": [{"op": "progress", "amount": 12, "target": "enemy",
+                  "on_defeat": [{"op": "gain_energy", "amount": 1}, {"op": "draw", "amount": 2}]}],
+     "upgrade": {"text": "Make 16 Progress. If this sorts the enemy, gain 1 Energy and draw 2 cards.",
+                 "effects": [{"op": "progress", "amount": 16, "target": "enemy",
+                              "on_defeat": [{"op": "gain_energy", "amount": 1}, {"op": "draw", "amount": 2}]}]}},
+
+    {"id": "hunter_trap_line", "name": "Trap Line", "hero": "hunter", "type": "skill", "rarity": "uncommon", "cost": 1,
+     "text": "Set a 6 Trap on ALL enemies.",
+     "effects": [{"op": "apply_status", "status": "trapped", "amount": 6, "target": "all_enemies"}],
+     "upgrade": {"text": "Set a 9 Trap on ALL enemies.",
+                 "effects": [{"op": "apply_status", "status": "trapped", "amount": 9, "target": "all_enemies"}]}},
+
+    {"id": "hunter_point_blank", "name": "Point Blank", "hero": "hunter", "type": "attack", "rarity": "uncommon", "cost": 1,
+     "text": "Make 3 Progress, +1 for each Bravado.",
+     "effects": [{"op": "progress", "amount": 3, "bonus_per": 1, "bonus_source": "status:bravado", "target": "enemy"}],
+     "upgrade": {"text": "Make 6 Progress, +1 for each Bravado.",
+                 "effects": [{"op": "progress", "amount": 6, "bonus_per": 1, "bonus_source": "status:bravado", "target": "enemy"}]}},
+
+    {"id": "hunter_fearless", "name": "Fearless", "hero": "hunter", "type": "power", "rarity": "uncommon", "cost": 1,
+     "text": "You no longer lose Bravado when you lose Job Security.",
+     "effects": [{"op": "apply_status", "status": "fearless", "amount": 1, "target": "self"}],
+     "upgrade": {"cost": 0}},
+
+    {"id": "hunter_legendary_hunt", "name": "Legendary Hunt", "hero": "hunter", "type": "power", "rarity": "rare", "cost": 2,
+     "text": "At the start of your turn, gain 2 Bravado.",
+     "effects": [{"op": "apply_status", "status": "legendary_hunt", "amount": 2, "target": "self"}],
+     "upgrade": {"text": "At the start of your turn, gain 3 Bravado.",
+                 "effects": [{"op": "apply_status", "status": "legendary_hunt", "amount": 3, "target": "self"}]}},
+
+    {"id": "hunter_big_game", "name": "Big Game", "hero": "hunter", "type": "attack", "rarity": "rare", "cost": 2,
+     "text": "Make 18 Progress.",
+     "effects": [{"op": "progress", "amount": 18, "target": "enemy"}],
+     "upgrade": {"text": "Make 24 Progress.", "effects": [{"op": "progress", "amount": 24, "target": "enemy"}]}}
+  ]
+}

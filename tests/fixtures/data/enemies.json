@@ -1,0 +1,26 @@
+{
+  "enemies": [
+    {
+      "id": "dummy", "name": "Training Dummy", "trouble": [999, 999],
+      "ai": {"type": "sequence", "order": ["idle"]},
+      "moves": [{"id": "idle", "name": "Idle", "intent": "buff", "effects": []}]
+    },
+    {
+      "id": "poke_dummy", "name": "Poking Dummy", "trouble": [999, 999],
+      "ai": {"type": "sequence", "order": ["poke"]},
+      "moves": [{"id": "poke", "name": "Poke", "intent": "attack",
+                 "effects": [{"op": "pressure", "amount": 5, "target": "hero"}]}]
+    },
+    {
+      "id": "glass_dummy", "name": "Glass Dummy", "trouble": [10, 10],
+      "ai": {"type": "sequence", "order": ["idle"]},
+      "moves": [{"id": "idle", "name": "Idle", "intent": "buff", "effects": []}]
+    },
+    {
+      "id": "mess_dummy", "name": "Messy Dummy", "trouble": [999, 999],
+      "ai": {"type": "sequence", "order": ["mess_up"]},
+      "moves": [{"id": "mess_up", "name": "Mess Up", "intent": "mishap",
+                 "effects": [{"op": "add_mishap", "amount": 1, "pile": "discard", "target": "hero"}]}]
+    }
+  ]
+}

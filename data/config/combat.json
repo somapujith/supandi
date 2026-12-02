@@ -1,0 +1,13 @@
+{
+  "hand_size": 5,
+  "max_hand_size": 10,
+  "energy_per_turn": 3,
+  "sorry_meter_max": 5,
+  "literal_multiplier": 2,
+  "literal_doubled_ops": ["progress", "pressure", "cool_head", "apply_status", "draw", "gain_sorry", "strip_cool_head"],
+  "take_it_literally_status": "take_it_literally",
+  "take_it_literally_mishaps": 1,
+  "mishap_card": "mishap",
+  "max_trigger_depth": 8,
+  "turn_cap": 60
+}

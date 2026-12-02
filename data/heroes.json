@@ -1,0 +1,28 @@
+{
+  "heroes": [
+    {
+      "id": "helper", "name": "The Helper", "job_security": 80, "trait": "good_intentions",
+      "deck": ["helper_get_to_it", "helper_get_to_it", "helper_get_to_it", "helper_get_to_it",
+               "helper_brace", "helper_brace", "helper_brace", "helper_brace",
+               "helper_do_exactly_as_told", "helper_tidy_up"]
+    },
+    {
+      "id": "hunter", "name": "The Hunter", "job_security": 75, "trait": "big_talk",
+      "deck": ["hunter_fire", "hunter_fire", "hunter_fire", "hunter_fire",
+               "hunter_take_cover", "hunter_take_cover", "hunter_take_cover", "hunter_take_cover",
+               "hunter_tall_tale", "hunter_bear_trap"]
+    },
+    {
+      "id": "minister", "name": "The Minister", "job_security": 70, "trait": "paper_trail",
+      "deck": ["minister_issue_decree", "minister_issue_decree", "minister_issue_decree", "minister_issue_decree",
+               "minister_make_excuses", "minister_make_excuses", "minister_make_excuses", "minister_make_excuses",
+               "minister_cunning_plan", "minister_delegate"]
+    },
+    {
+      "id": "crow", "name": "The Crow", "job_security": 65, "trait": "magpie",
+      "deck": ["crow_peck", "crow_peck", "crow_peck", "crow_peck",
+               "crow_flutter", "crow_flutter", "crow_flutter", "crow_flutter",
+               "crow_snatch", "crow_show_off"]
+    }
+  ]
+}

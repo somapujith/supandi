@@ -1,0 +1,107 @@
+{
+  "enemies": [
+    {
+      "id": "stubborn_goat", "name": "Stubborn Goat", "trouble": [44, 48],
+      "ai": {"type": "weighted", "max_repeat": 2},
+      "moves": [
+        {"id": "headbutt", "name": "Headbutt", "intent": "attack", "weight": 45,
+         "effects": [{"op": "pressure", "amount": 11, "target": "hero"}]},
+        {"id": "chew_paperwork", "name": "Chew the Paperwork", "intent": "mishap", "weight": 30,
+         "effects": [{"op": "add_mishap", "amount": 2, "pile": "discard", "target": "hero"}]},
+        {"id": "dig_in", "name": "Dig In", "intent": "defend_buff", "weight": 25,
+         "effects": [{"op": "cool_head", "amount": 8, "target": "self"},
+                     {"op": "apply_status", "status": "focus", "amount": 1, "target": "self"}]}
+      ]
+    },
+    {
+      "id": "angry_customer", "name": "Angry Customer", "trouble": [46, 50],
+      "ai": {"type": "weighted", "max_repeat": 2},
+      "moves": [
+        {"id": "complain", "name": "Complain", "intent": "attack", "weight": 40,
+         "effects": [{"op": "pressure", "amount": 6, "hits": 2, "target": "hero"}]},
+        {"id": "demand_refund", "name": "Demand a Refund", "intent": "attack_debuff", "weight": 35,
+         "effects": [{"op": "pressure", "amount": 8, "target": "hero"},
+                     {"op": "apply_status", "status": "distracted", "amount": 1, "target": "hero"}]},
+        {"id": "escalate", "name": "Escalate", "intent": "buff", "weight": 25,
+         "effects": [{"op": "apply_status", "status": "focus", "amount": 2, "target": "self"}]}
+      ]
+    },
+    {
+      "id": "leaky_tap", "name": "Leaky Tap", "trouble": [22, 26],
+      "ai": {"type": "sequence", "order": ["drip", "drip", "flood"]},
+      "moves": [
+        {"id": "drip", "name": "Drip", "intent": "attack",
+         "effects": [{"op": "pressure", "amount": 5, "target": "hero"}]},
+        {"id": "flood", "name": "Flood", "intent": "attack_mishap",
+         "effects": [{"op": "pressure", "amount": 4, "target": "hero"},
+                     {"op": "add_mishap", "amount": 1, "card": "mess", "pile": "draw", "target": "hero"}]}
+      ]
+    },
+    {
+      "id": "rival_clerk", "name": "Rival Clerk", "trouble": [38, 42],
+      "ai": {"type": "weighted", "max_repeat": 2, "first": "gossip"},
+      "moves": [
+        {"id": "take_credit", "name": "Take Credit", "intent": "attack_debuff", "weight": 35,
+         "effects": [{"op": "pressure", "amount": 8, "target": "hero"},
+                     {"op": "apply_status", "status": "fumbling", "amount": 2, "target": "hero"}]},
+        {"id": "gossip", "name": "Gossip", "intent": "defend_debuff", "weight": 30,
+         "effects": [{"op": "apply_status", "status": "rattled", "amount": 1, "target": "hero"},
+                     {"op": "cool_head", "amount": 6, "target": "self"}]},
+        {"id": "file_complaint", "name": "File a Complaint", "intent": "attack", "weight": 35,
+         "effects": [{"op": "pressure", "amount": 13, "target": "hero"}]}
+      ]
+    },
+    {
+      "id": "pigeon", "name": "Office Pigeon", "trouble": [14, 16],
+      "ai": {"type": "weighted", "max_repeat": 2},
+      "moves": [
+        {"id": "peck", "name": "Peck", "intent": "attack", "weight": 60,
+         "effects": [{"op": "pressure", "amount": 3, "hits": 2, "target": "hero"}]},
+        {"id": "coo", "name": "Coo", "intent": "defend_buff", "weight": 40,
+         "effects": [{"op": "cool_head", "amount": 4, "target": "self"},
+                     {"op": "apply_status", "status": "focus", "amount": 1, "target": "self"}]}
+      ]
+    },
+    {
+      "id": "the_auditor", "name": "The Auditor", "trouble": [84, 88], "statuses": {"nitpick": 1},
+      "ai": {"type": "weighted", "max_repeat": 1, "first": "recount"},
+      "moves": [
+        {"id": "red_pen", "name": "Red Pen", "intent": "attack", "weight": 40,
+         "effects": [{"op": "pressure", "amount": 12, "target": "hero"}]},
+        {"id": "recount", "name": "Recount", "intent": "mishap_defend", "weight": 30,
+         "effects": [{"op": "add_mishap", "amount": 2, "pile": "hand", "target": "hero"},
+                     {"op": "cool_head", "amount": 10, "target": "self"}]},
+        {"id": "stern_look", "name": "Stern Look", "intent": "debuff", "weight": 30,
+         "effects": [{"op": "apply_status", "status": "rattled", "amount": 2, "target": "hero"},
+                     {"op": "apply_status", "status": "fumbling", "amount": 2, "target": "hero"}]}
+      ]
+    },
+    {
+      "id": "runaway_bull", "name": "Runaway Bull", "trouble": [96, 100],
+      "ai": {"type": "sequence", "order": ["snort", "stamp", "charge"]},
+      "moves": [
+        {"id": "snort", "name": "Snort", "intent": "buff",
+         "effects": [{"op": "apply_status", "status": "focus", "amount": 3, "target": "self"}]},
+        {"id": "stamp", "name": "Stamp", "intent": "attack_mishap",
+         "effects": [{"op": "pressure", "amount": 7, "target": "hero"},
+                     {"op": "add_mishap", "amount": 1, "card": "mess", "pile": "discard", "target": "hero"}]},
+        {"id": "charge", "name": "Charge", "intent": "attack",
+         "effects": [{"op": "pressure", "amount": 18, "target": "hero"}]}
+      ]
+    },
+    {
+      "id": "the_inspector", "name": "The Inspector", "trouble": [210, 210], "statuses": {"unimpressed": 2},
+      "ai": {"type": "sequence", "order": ["surprise_inspection", "red_tape", "surprise_inspection", "final_warning"]},
+      "moves": [
+        {"id": "surprise_inspection", "name": "Surprise Inspection", "intent": "attack_mishap",
+         "effects": [{"op": "pressure", "amount": 6, "hits": 2, "target": "hero"},
+                     {"op": "add_mishap", "amount": 1, "pile": "discard", "target": "hero"}]},
+        {"id": "red_tape", "name": "Red Tape", "intent": "defend_debuff",
+         "effects": [{"op": "cool_head", "amount": 15, "target": "self"},
+                     {"op": "apply_status", "status": "distracted", "amount": 2, "target": "all_heroes"}]},
+        {"id": "final_warning", "name": "Final Warning", "intent": "attack",
+         "effects": [{"op": "pressure", "amount": 26, "target": "hero"}]}
+      ]
+    }
+  ]
+}

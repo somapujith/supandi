@@ -2,6 +2,36 @@
 
 Newest first. Each entry says what was decided, why, and who decided.
 
+## 2026-12-03: Timed debuffs tick at round end; normal Jobs made harder
+- Decided by: Claude, after two test agents found the problem independently.
+- **The problem:** under the first rule, timed statuses ticked at the end of their owner's turn. A 1-stack Rattled from an enemy (Rival Clerk's Gossip) was gone before any enemy could hit the hero, yet the Demand preview still showed ×1.5.
+- **The new rule:** timed statuses (`round_end`) lose a stack when the round ends, after the enemy turn. Stacks gained during the enemy turn skip that tick, as Slay the Spire does. Enemy-side timing is unchanged. Player-side debuffs now cover the enemy turn that follows, and the preview tells the truth.
+- **The tuning:** the bot simulator showed every hero winning every normal Job with about 95% of their Job Security left, so a run would have no attrition. Goat, Customer, Leaky Tap and Rival Clerk got more Trouble and Pressure. Normal Jobs now cost 3 to 10 Job Security with a starter deck.
+- **Still to check:** the boss (The Inspector) can't be beaten with a starter deck. That is expected, because the boss comes after rewards. Re-check it with simulated reward decks in M3.
+
+## 2026-12-03: Hunter and Minister art redesigned for the IP rule
+- Decided by: Claude, applying hard rule 7.
+- Codex's first Hunter (lanky, pith helmet, curled moustache, rifle) and first Minister (curled moustache, long traditional vest) were too close to existing Tinkle characters, so both were rejected.
+- The heroes were redesigned as a short, stocky Hunter in a bucket hat and a Minister in a modern suit with a bow tie. A new rule says no hero has a moustache or beard (spec section 19). The rejected images were never added to the repo.
+
+## 2026-12-03: Combat engine design
+- Decided by: Claude.
+- **Effects are data.** Card, Demand and trigger effects are lists of ops in JSON (spec 16.3), run by `EffectRunner`. New cards need only data unless they need a new op.
+- **Statuses carry everything that persists.** Traits, Powers, enemy passives, Traps and Shiny are statuses with stacks and triggers. Perks (M3) will use the same mechanism.
+- **The team is a list from day one.** The engine takes a list of heroes and runs all of them in one hero phase, so co-op (M6) needs no change to the turn structure.
+- **The Sorry Meter is per hero.** Whether co-op shares one meter is still open for M6.
+- **Cool Head modifiers apply to every gain.** Steady and Fumbling apply to Cool Head from cards, Demands and triggers alike, which keeps one rule.
+- **Test-only content** (dummy enemies) lives in `tests/fixtures/data/`, loaded as a second content root, so `data/` holds only real game content.
+
+## 2026-12-03: Claude wrote the design spec
+- Decided by: the user. They asked Claude to design and implement the characters, their actions and the rules.
+- `SORRY_BOSS_GAME_DESIGN.md` v0.1 was written from `CLAUDE.md`'s glossary and rules. Other names introduced there:
+  - Trouble for enemy hit points;
+  - Pressure for enemy damage;
+  - Energy;
+  - Scheme, Trap, Bravado and Shiny.
+- The run structure terms (Pay, Tea Break, Supply Room, Perks, Snacks) are proposals to confirm in M3.
+
 ## 2026-12-03: Codex makes the art and reviews each milestone
 - Decided by: the user.
 - Claude Code writes the game code. OpenAI Codex makes the visual assets (characters, enemies, backgrounds, card art, icons, UI art) with its image generator, and reviews the code at the end of each milestone. Codex's rules are in `AGENTS.md`.

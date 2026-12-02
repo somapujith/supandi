@@ -23,7 +23,9 @@ Godot 4.7.2 is in `%LOCALAPPDATA%\Programs\Godot\`. For command-line runs use `G
 - Run the game: `godot --path .`
 - Re-import after adding or renaming files (also needed after a fresh clone): `godot --headless --path . --import`
 - Run tests headless (GUT 9.7.1): `godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json`. Exit code 0 means every test passed.
-- Simulate random runs: `tests/simulate_runs.gd` (to be created in M1/M2).
+- Run one test file: `godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit -gselect=test_x.gd -gexit`. Don't use `-gtest` here: `.gutconfig.json` is always read, so `-gtest` also runs every other test file. In PowerShell, quote the argument: `'-gselect=test_x.gd'`.
+- Simulate fights with a bot (every hero against every encounter): `godot --headless --path . -s res://tests/simulate_runs.gd -- --runs=20 --bot=greedy`. It exits with code 1 if any invariant breaks.
+- Test helpers: `tests/helpers/combat_fixture.gd`. Test-only content (dummy enemies) lives in `tests/fixtures/data/`; never put test content in `data/`.
 
 ## Working with Codex
 Codex makes the art and reviews each milestone (see `AGENTS.md` and `docs/DECISIONS.md`). Call it through the local wrapper `%USERPROFILE%\.claude\scripts\codex-ask.ps1`. Run it with `-Status` to see Codex's usage limits. It refuses a new call once a limit reaches 80%.

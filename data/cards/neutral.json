@@ -1,0 +1,8 @@
+{
+  "cards": [
+    {"id": "mishap", "name": "Mishap", "hero": "neutral", "type": "mishap", "rarity": "special", "cost": 1,
+     "keywords": ["exhaust"], "text": "Clean up the mess. Exhaust.", "effects": []},
+    {"id": "mess", "name": "Big Mess", "hero": "neutral", "type": "mishap", "rarity": "special", "cost": -1,
+     "keywords": ["ethereal"], "text": "Unplayable. Ethereal.", "effects": []}
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "cards": [
+    {"id": "helper_get_to_it", "name": "Get To It", "hero": "helper", "type": "attack", "rarity": "starter", "cost": 1,
+     "text": "Make 6 Progress.",
+     "effects": [{"op": "progress", "amount": 6, "target": "enemy"}],
+     "upgrade": {"text": "Make 9 Progress.", "effects": [{"op": "progress", "amount": 9, "target": "enemy"}]}},
+
+    {"id": "helper_brace", "name": "Brace", "hero": "helper", "type": "skill", "rarity": "starter", "cost": 1,
+     "text": "Gain 5 Cool Head.",
+     "effects": [{"op": "cool_head", "amount": 5, "target": "self"}],
+     "upgrade": {"text": "Gain 8 Cool Head.", "effects": [{"op": "cool_head", "amount": 8, "target": "self"}]}},
+
+    {"id": "helper_do_exactly_as_told", "name": "Do Exactly As Told", "hero": "helper", "type": "attack", "rarity": "starter", "cost": 1,
+     "literal": 1, "text": "Make 5 Progress. Literal (1).",
+     "effects": [{"op": "progress", "amount": 5, "target": "enemy"}],
+     "upgrade": {"text": "Make 7 Progress. Literal (1).", "effects": [{"op": "progress", "amount": 7, "target": "enemy"}]}},
+
+    {"id": "helper_tidy_up", "name": "Tidy Up", "hero": "helper", "type": "skill", "rarity": "starter", "cost": 1,
+     "text": "Gain 3 Cool Head. Exhaust every Mishap in your hand; gain 3 Cool Head for each.",
+     "effects": [{"op": "cool_head", "amount": 3, "target": "self"},
+                 {"op": "clean_up", "per_card": [{"op": "cool_head", "amount": 3, "target": "self"}]}],
+     "upgrade": {"cost": 0}},
+
+    {"id": "helper_take_it_literally", "name": "Take It Literally", "hero": "helper", "type": "skill", "rarity": "common", "cost": 0,
+     "text": "Your next card this turn is played Literally.",
+     "effects": [{"op": "apply_status", "status": "take_it_literally", "amount": 1, "target": "self"}],
+     "upgrade": {"text": "Your next card this turn is played Literally. Draw 1 card.",
+                 "effects": [{"op": "apply_status", "status": "take_it_literally", "amount": 1, "target": "self"},
+                             {"op": "draw", "amount": 1}]}},
+
+    {"id": "helper_fetch", "name": "Fetch!", "hero": "helper", "type": "skill", "rarity": "common", "cost": 1,
+     "literal": 1, "text": "Draw 2 cards. Literal (1).",
+     "effects": [{"op": "draw", "amount": 2}],
+     "upgrade": {"cost": 0}},
+
+    {"id": "helper_polish_everything", "name": "Polish Everything", "hero": "helper", "type": "skill", "rarity": "common", "cost": 1,
+     "literal": 1, "text": "Gain 6 Cool Head. Literal (1).",
+     "effects": [{"op": "cool_head", "amount": 6, "target": "self"}],
+     "upgrade": {"text": "Gain 8 Cool Head. Literal (1).", "effects": [{"op": "cool_head", "amount": 8, "target": "self"}]}},
+
+    {"id": "helper_sorry_sorry_sorry", "name": "Sorry Sorry Sorry", "hero": "helper", "type": "skill", "rarity": "common", "cost": 1,
+     "text": "Gain 4 Cool Head. Gain 2 Sorry.",
+     "effects": [{"op": "cool_head", "amount": 4, "target": "self"}, {"op": "gain_sorry", "amount": 2}],
+     "upgrade": {"text": "Gain 6 Cool Head. Gain 3 Sorry.",
+                 "effects": [{"op": "cool_head", "amount": 6, "target": "self"}, {"op": "gain_sorry", "amount": 3}]}},
+
+    {"id": "helper_overdo_it", "name": "Overdo It", "hero": "helper", "type": "attack", "rarity": "uncommon", "cost": 2,
+     "literal": 2, "text": "Make 8 Progress on ALL enemies. Literal (2).",
+     "effects": [{"op": "progress", "amount": 8, "target": "all_enemies"}],
+     "upgrade": {"text": "Make 11 Progress on ALL enemies. Literal (2).",
+                 "effects": [{"op": "progress", "amount": 11, "target": "all_enemies"}]}},
+
+    {"id": "helper_learn_from_mistakes", "name": "Learn From Mistakes", "hero": "helper", "type": "attack", "rarity": "uncommon", "cost": 1,
+     "text": "Make 4 Progress, +2 for each Mishap in your hand, draw pile and discard pile.",
+     "effects": [{"op": "progress", "amount": 4, "bonus_per": 2, "bonus_source": "mishaps_in_piles", "target": "enemy"}],
+     "upgrade": {"text": "Make 4 Progress, +3 for each Mishap in your hand, draw pile and discard pile.",
+                 "effects": [{"op": "progress", "amount": 4, "bonus_per": 3, "bonus_source": "mishaps_in_piles", "target": "enemy"}]}},
+
+    {"id": "helper_eager_to_please", "name": "Eager to Please", "hero": "helper", "type": "power", "rarity": "uncommon", "cost": 1,
+     "text": "Whenever you gain Sorry, gain 2 Cool Head.",
+     "effects": [{"op": "apply_status", "status": "eager_to_please", "amount": 2, "target": "self"}],
+     "upgrade": {"text": "Whenever you gain Sorry, gain 3 Cool Head.",
+                 "effects": [{"op": "apply_status", "status": "eager_to_please", "amount": 3, "target": "self"}]}},
+
+    {"id": "helper_clumsy_genius", "name": "Clumsy Genius", "hero": "helper", "type": "power", "rarity": "rare", "cost": 1,
+     "text": "At the start of your turn, add a Mishap to your hand and gain 1 Energy.",
+     "effects": [{"op": "apply_status", "status": "clumsy_genius", "amount": 1, "target": "self"}],
+     "upgrade": {"cost": 0}},
+
+    {"id": "helper_grand_apology", "name": "Grand Apology", "hero": "helper", "type": "skill", "rarity": "rare", "cost": 1,
+     "keywords": ["exhaust"], "text": "Fill your Sorry Meter. Exhaust.",
+     "effects": [{"op": "fill_sorry"}],
+     "upgrade": {"keywords": ["exhaust", "retain"], "text": "Fill your Sorry Meter. Exhaust. Retain."}},
+
+    {"id": "helper_exactly_what_you_said", "name": "Exactly What You Said", "hero": "helper", "type": "attack", "rarity": "rare", "cost": 2,
+     "literal": 3, "text": "Make 13 Progress. Literal (3).",
+     "effects": [{"op": "progress", "amount": 13, "target": "enemy"}],
+     "upgrade": {"text": "Make 17 Progress. Literal (3).", "effects": [{"op": "progress", "amount": 17, "target": "enemy"}]}}
+  ]
+}
