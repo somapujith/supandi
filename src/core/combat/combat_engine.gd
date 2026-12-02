@@ -16,6 +16,7 @@ const ERR_NO_ENERGY := &"not_enough_energy"
 const ERR_BAD_TARGET := &"bad_target"
 const ERR_METER_NOT_FULL := &"sorry_meter_not_full"
 const ERR_NO_DEMAND := &"no_demand_to_cancel"
+const ERR_NO_SNACK := &"no_snack_in_slot"
 
 var db: ContentDb
 var rng: RngService
@@ -48,13 +49,16 @@ func start(loadouts: Array[HeroLoadout], enemy_ids: Array[StringName]) -> void:
 		hero.index = i
 		hero.def = hero_def
 		hero.display_name = hero_def.name
-		hero.max_hp = hero_def.job_security
-		hero.hp = hero_def.job_security if loadout.job_security < 0 else clampi(loadout.job_security, 1, hero_def.job_security)
+		hero.max_hp = hero_def.job_security if loadout.max_job_security < 0 else loadout.max_job_security
+		hero.hp = hero.max_hp if loadout.job_security < 0 else clampi(loadout.job_security, 1, hero.max_hp)
 		for entry: StringName in loadout.deck:
 			hero.draw_pile.append(_new_card(entry))
 		rng.shuffle(&"shuffle", hero.draw_pile)
 		if hero_def.hero_trait != &"":
 			hero.statuses[hero_def.hero_trait] = 1
+		for status_id: StringName in loadout.statuses:
+			hero.statuses[status_id] = hero.stacks(status_id) + loadout.statuses[status_id]
+		hero.snacks = loadout.snacks.duplicate()
 		heroes.append(hero)
 	for i: int in enemy_ids.size():
 		var enemy_def: EnemyDef = db.enemies[enemy_ids[i]]
@@ -143,6 +147,26 @@ func say_sorry(hero_index: int, enemy_index: int) -> StringName:
 	cancel_demand(enemy)
 	clean_up(hero)
 	fire(&"said_sorry", hero)
+	return OK
+
+
+## Uses the Snack in a hero's slot (spec 14). Costs no Energy. Targets an enemy if the Snack needs one.
+func use_snack(hero_index: int, slot: int, target_index: int = -1) -> StringName:
+	var error := _check_hero_can_act(hero_index)
+	if error != OK:
+		return error
+	var hero := heroes[hero_index]
+	if slot < 0 or slot >= hero.snacks.size():
+		return ERR_NO_SNACK
+	var snack: SnackDef = db.snacks.get(hero.snacks[slot])
+	if snack == null:
+		return ERR_NO_SNACK
+	if snack.needs_target and not _is_living_enemy(target_index):
+		return ERR_BAD_TARGET
+	hero.snacks.remove_at(slot)
+	_emit(&"snack_used", {"hero": hero_index, "snack": snack.id, "slot": slot, "target": target_index})
+	var target: EnemyState = enemies[target_index] if snack.needs_target else null
+	EffectRunner.run(self, snack.effects, EffectContext.new(hero, target))
 	return OK
 
 
@@ -470,8 +494,10 @@ func _start_hero_turn() -> void:
 		if not hero.is_alive():
 			continue
 		hero.ended_turn = false
-		_reset_cool_head(hero)
-		hero.energy = db.config_int("energy_per_turn")
+		# Cool Head from combat_start effects (such as Stress Ball) lasts through the first turn.
+		if turn_number > 1:
+			_reset_cool_head(hero)
+		hero.energy = db.config_int("energy_per_turn") + _energy_bonus(hero)
 		_emit(&"energy_changed", {"hero": hero.index, "energy": hero.energy})
 		for scheme: Scheme in hero.schemes:
 			scheme.turns_left -= 1
@@ -699,6 +725,16 @@ func _all_combatants() -> Array[Combatant]:
 	for enemy: EnemyState in enemies:
 		out.append(enemy)
 	return out
+
+
+## Extra Energy per turn from statuses (energy_per_turn_bonus x stacks).
+func _energy_bonus(combatant: Combatant) -> int:
+	var total: int = 0
+	for status_key: Variant in combatant.statuses:
+		var status_def: StatusDef = db.statuses.get(StringName(str(status_key)))
+		if status_def != null:
+			total += status_def.energy_per_turn_bonus * combatant.stacks(status_def.id)
+	return total
 
 
 ## Sum of per-stack flat bonuses: hits (Focus, Bravado) or Cool Head (Steady).

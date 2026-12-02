@@ -268,24 +268,76 @@ Every Demand shows an intent (attack, defend, buff, debuff, mishap, or a combina
 - **Hard Jobs:** The Auditor; Runaway Bull.
 - **Boss Job:** The Inspector.
 
-## 13. Run structure (designed in detail in M3)
-These are proposals; confirm them with the user at the start of M3.
-- **Acts:** 3 acts. Each act has a branching map of about 15 floors that ends in a Boss Job.
-- **Node types:**
-  - Job, Hard Job and Boss Job (fights);
-  - **Tea Break** (rest: recover 30% of Job Security or upgrade a card);
-  - **Supply Room** (shop, paid in **Pay**);
-  - **Office Gossip** (event);
-  - **Bonus** (treasure).
-- **Rewards:**
-  - after a Job: Pay and a choice of 3 cards;
-  - after a Hard Job: also a **Perk**;
-  - **Snacks** drop sometimes.
-- **Perks** (relics) and **Snacks** (single-use potions) are data-driven like cards.
-- Job Security carries over between Jobs.
+## 13. Run structure (M3)
+The user approved building M3 on 2026-12-03. The names below are Claude's and live in data, so they are easy to change. All tuning numbers are in `data/config/run.json`.
+
+### 13.1 The run
+- A run is one team (solo for now) climbing an act. In M3 it is **Act 1 only**: beating the Boss Job wins the run. Acts 2 and 3 come in M5.
+- **Carried between nodes:** each hero's deck, Job Security and max Job Security. The team also carries **Pay** (money, starting at 99), **Perks** (always-on bonuses) and **Snacks** (single-use items, up to 3 slots per hero).
+- The run is lost when every hero is out.
+
+### 13.2 The map (stream `map`)
+- 15 floors in a grid 7 columns wide, then the Boss Job on floor 16.
+- 6 paths start at random columns on floor 1, and the first two start in different columns, so floor 1 always offers a choice. Each path climbs one floor at a time to the same column or a neighbouring one. Paths may merge, but edges never cross: a step from column c to c+1 is not allowed if an edge already goes from c+1 to c on that floor. Only nodes on a path exist, and edges join them.
+- **Fixed floors:**
+  - floor 1 is always a Job;
+  - floor 9 is always a Bonus;
+  - floor 15 is always a Tea Break;
+  - floor 16 is the Boss Job.
+- **Other floors** pick a weighted type: Job 45, Office Gossip 22, Hard Job 16, Tea Break 12, Supply Room 5. Two rules apply:
+  - Hard Jobs and Tea Breaks never appear before floor 6;
+  - a node never has the same type as its parent when that type is Hard Job, Tea Break or Supply Room;
+  - for the same reason, a floor just below a fixed floor never gets that fixed type when it is one of those three. For example, floor 14 is never a Tea Break.
+- Banned types are removed before the weighted pick. If none are left, the node is a Job.
+- **Moving:** the team starts below floor 1 and may enter any floor-1 node. After that it may enter only nodes joined to the current one.
+
+### 13.3 Node types
+| Node | What happens |
+|---|---|
+| Job | A normal fight from the act's normal pool (stream `encounters`), never the same encounter twice in a row. Then rewards. |
+| Hard Job | A fight from the hard pool, then rewards plus a Perk. |
+| Boss Job | The act's boss, then rewards. Winning it wins the run. |
+| Tea Break | Each hero chooses: **Rest** (recover 30% of max Job Security, rounded down) or **Upgrade** one card in their deck. |
+| Supply Room | A shop: buy cards, Perks and Snacks, or pay to remove one card. |
+| Office Gossip | An event: read the story, pick an option, and its effects happen. |
+| Bonus | Gain a random Perk. |
+
+### 13.4 Rewards (streams `loot` and `card_rewards`)
+- **Pay:** Job 10–20, Hard Job 25–35, Boss Job 70–80, plus any Pay-bonus Perks.
+- **Card choice:** each hero is offered 3 different cards from their own pool (never starter cards), and may take one or skip.
+  - Job rarity weights: common 60, uncommon 37, rare 3.
+  - Hard Job weights: common 50, uncommon 40, rare 10.
+  - Boss Job offers rare cards only.
+- **Snack:** 40% chance after any fight, if a slot is free.
+- **Perk:** after a Hard Job, one random Perk the team doesn't own.
+- Rewards can be claimed in any order, and anything not claimed is lost on leaving.
+
+### 13.5 Supply Room (streams `loot` and `card_rewards`)
+- **Stock:** 5 cards from the hero's pool (rolled with Job weights), 2 Perks, 2 Snacks, and one card removal.
+- **Prices:**
+  - cards: common 45–55, uncommon 68–82, rare 135–165;
+  - Perks and Snacks: the price in their data, ±10%;
+  - card removal: 75, rising by 25 after each use in the run.
+- Each item can be bought once.
+
+### 13.6 Office Gossip (events)
+- Each event is data: a title, a story and 2 to 3 options.
+- An option has run effects and may have a requirement, for example at least N Pay.
+- The event is picked at random (stream `events`) from those not yet seen this run.
+- **Run effects:**
+  - Pay: `gain_pay`, `lose_pay`;
+  - Job Security: `heal` (an amount or a percent), `lose_job_security`, `gain_max_job_security`;
+  - cards: `add_card` (a given card, or a random one of a rarity), `upgrade_random`, `remove_mishaps`, `add_deck_mishap`;
+  - items: `gain_perk` (a given or random Perk), `gain_snack` (a given or random Snack).
 
 ## 14. Perks and Snacks (M3)
-Perks are always-on effects built from statuses with triggers (section 9), so they need no new engine code. Snacks are one-use effect lists. Both live in `data/`.
+- **Perks** (`data/perks.json`):
+  - Most Perks give each hero a status at the start of every Job, so their effects use the existing status triggers (section 9).
+  - A few have run-level hooks: `heal_after_job` (recover N Job Security after each won fight) and `pay_bonus_percent`.
+  - A status may also carry `energy_per_turn_bonus` (extra Energy each turn per stack).
+- **Snacks** (`data/snacks.json`):
+  - A Snack is a one-use effect list. In combat a hero uses one with the `use_snack(hero, slot, target)` command; it costs no Energy. Snacks that target an enemy need a target.
+  - Snacks are carried in the hero's slots, and the slots are synced back to the run after each fight.
 
 ## 15. Co-op (M6)
 - 1 to 4 heroes. All heroes act in the same hero phase (already true in the engine).
@@ -359,9 +411,18 @@ A card's or Demand's effects are a list of ops. The ops are listed below; every 
 
 `get_state()` and `set_state()` save and restore every stream for save games.
 
-### 16.5 Saving (M3)
-- A run saves its seed, its RNG state, run state (decks, Job Security, Pay, Perks, map position) and the current node.
-- A combat in progress is not saved. Reloading restarts that Job from its start, using the saved RNG state.
+### 16.5 Run engine and saving (M3)
+- **`RunEngine`** (`src/core/run/`) is the run-level equivalent of `CombatEngine`.
+  - Commands return OK or an error code, and every change emits a `RunEvent`.
+  - During a fight, `run.combat` is a normal `CombatEngine`. When the fight ends, the UI calls `run.finish_combat()`.
+- **What a save holds:** a run saves to JSON with
+  - its seed and RNG state (each stream's 64-bit state stored as a string, because JSON numbers lose precision);
+  - the map and the current node;
+  - heroes (deck, Job Security, Snacks), Pay and Perks;
+  - which events have been seen;
+  - the room in progress (unclaimed rewards, shop stock or the current event).
+- **When it saves:** on entering a node and after each choice.
+- **Fights:** a fight in progress is not saved. Loading a save made mid-fight restarts that fight from its start, with the RNG state saved on entry, so it plays out the same.
 
 ## 17. Testing and simulation
 - Every rule has a GUT unit test (`tests/unit/`), and tests run headless (see `CLAUDE.md`).

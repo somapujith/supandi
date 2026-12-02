@@ -2,6 +2,17 @@
 
 Newest first. Each entry says what was decided, why, and who decided.
 
+## 2026-12-03: M3 run structure, with the combat UI built in parallel
+- Decided by: the user approved building M3 (map, rewards, Tea Break, Supply Room, events, saving) while Codex builds a playable combat screen. That moves part of M4 ahead of the spec's order, so single fights can be played sooner. Claude chose the details below.
+- **Act 1 only for now.** Beating The Inspector wins the run. Acts 2 and 3 come in M5.
+- **Names** (Pay, Tea Break, Supply Room, Office Gossip, Bonus, Perks, Snacks) live in data and spec 13, so they are easy to change.
+- **Perks reuse status triggers.** Most Perks are statuses given at the start of each Job. Three things were added to make that work:
+  - `energy_per_turn_bonus` on statuses;
+  - run hooks for healing after a fight and for a Pay bonus;
+  - Cool Head is no longer reset at the start of turn 1, so "start each Job with Cool Head" Perks work.
+- **Snacks** are used with a new `use_snack` combat command that costs no Energy.
+- **Saves** store RNG state as strings, because JSON numbers would lose 64-bit precision. A test agent flagged this.
+
 ## 2026-12-03: Claude does logic and backend; Codex does UI and frontend
 - Decided by: the user. This replaces the earlier entry where Codex also reviewed milestones.
 - Claude Code does all logic, backend, data, tests and reviews (`src/core/`, `data/`, `tests/`).

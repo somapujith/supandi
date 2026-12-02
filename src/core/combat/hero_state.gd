@@ -14,6 +14,8 @@ var exhaust_pile: Array[CardInstance] = []
 ## Power cards played this Job. They stay out of the deck until the Job ends.
 var powers_played: Array[CardInstance] = []
 var schemes: Array[Scheme] = []
+## Snack ids still in the hero's slots. Read back by the run after the Job.
+var snacks: Array[StringName] = []
 ## Cards created during the Job (Mishaps and others), for the card-count invariant.
 var cards_created: int = 0
 

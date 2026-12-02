@@ -1,0 +1,18 @@
+{
+  "snacks": [
+    {"id": "energy_bar", "name": "Energy Bar", "rarity": "common", "price": 50,
+     "text": "Gain 2 Energy.", "effects": [{"op": "gain_energy", "amount": 2}]},
+    {"id": "hot_tea", "name": "Hot Tea", "rarity": "common", "price": 50,
+     "text": "Gain 12 Cool Head.", "effects": [{"op": "cool_head", "amount": 12, "target": "self"}]},
+    {"id": "spicy_chips", "name": "Spicy Chips", "rarity": "common", "price": 50,
+     "text": "Make 15 Progress on an enemy.", "effects": [{"op": "progress", "amount": 15, "target": "enemy"}]},
+    {"id": "sugar_rush", "name": "Sugar Rush", "rarity": "uncommon", "price": 70,
+     "text": "Draw 3 cards.", "effects": [{"op": "draw", "amount": 3}]},
+    {"id": "party_popper", "name": "Party Popper", "rarity": "uncommon", "price": 70,
+     "text": "Make 8 Progress on ALL enemies.", "effects": [{"op": "progress", "amount": 8, "target": "all_enemies"}]},
+    {"id": "apology_cookie", "name": "Apology Cookie", "rarity": "uncommon", "price": 75,
+     "text": "Fill your Sorry Meter.", "effects": [{"op": "fill_sorry"}]},
+    {"id": "lucky_toffee", "name": "Lucky Toffee", "rarity": "rare", "price": 90,
+     "text": "Gain 2 Focus.", "effects": [{"op": "apply_status", "status": "focus", "amount": 2, "target": "self"}]}
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "starting_pay": 99,
+  "snack_slots": 3,
+  "map": {
+    "floors": 15,
+    "columns": 7,
+    "paths": 6,
+    "boss_floor": 16,
+    "fixed_floors": {"1": "job", "9": "bonus", "15": "tea_break"},
+    "weights": {"job": 45, "gossip": 22, "hard_job": 16, "tea_break": 12, "supply_room": 5},
+    "min_floor": {"hard_job": 6, "tea_break": 6},
+    "no_repeat_types": ["hard_job", "tea_break", "supply_room"]
+  },
+  "rewards": {
+    "pay": {"normal": [10, 20], "hard": [25, 35], "boss": [70, 80]},
+    "card_choices": 3,
+    "rarity_weights": {
+      "normal": {"common": 60, "uncommon": 37, "rare": 3},
+      "hard": {"common": 50, "uncommon": 40, "rare": 10},
+      "boss": {"rare": 100}
+    },
+    "snack_chance_percent": 40
+  },
+  "tea_break_heal_percent": 30,
+  "shop": {
+    "cards": 5,
+    "perks": 2,
+    "snacks": 2,
+    "card_prices": {"common": [45, 55], "uncommon": [68, 82], "rare": [135, 165]},
+    "item_price_variance_percent": 10,
+    "removal_price": 75,
+    "removal_price_step": 25
+  }
+}

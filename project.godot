@@ -11,7 +11,18 @@ config_version=5
 [application]
 
 config/name="Sorry Boss"
+run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
+
+[display]
+
+window/size/viewport_width=1440
+window/size/viewport_height=900
+window/size/window_width_override=1280
+window/size/window_height_override=800
+window/size/min_width=1024
+window/size/min_height=640
+window/stretch/mode="canvas_items"
 
 [debug]
 

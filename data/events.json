@@ -1,0 +1,61 @@
+{
+  "events": [
+    {
+      "id": "lost_stapler", "act": 1, "name": "The Lost Stapler",
+      "text": "A stapler sits alone on an empty desk. It is a very, very nice stapler.",
+      "options": [
+        {"text": "Borrow it. Gain a random Perk. Add a Mishap to your deck.",
+         "effects": [{"op": "gain_perk"}, {"op": "add_deck_mishap", "amount": 1}]},
+        {"text": "Leave it. Recover 5 Job Security.", "effects": [{"op": "heal", "amount": 5}]}
+      ]
+    },
+    {
+      "id": "vending_machine", "act": 1, "name": "The Vending Machine",
+      "text": "It hums. It glows. It has eaten coins before and it will do so again.",
+      "options": [
+        {"text": "Pay 30. Gain 2 random Snacks.", "requires": {"min_pay": 30},
+         "effects": [{"op": "lose_pay", "amount": 30}, {"op": "gain_snack", "amount": 2}]},
+        {"text": "Shake it. Lose 6 Job Security. Gain a random Snack.",
+         "effects": [{"op": "lose_job_security", "amount": 6}, {"op": "gain_snack", "amount": 1}]},
+        {"text": "Walk away.", "effects": []}
+      ]
+    },
+    {
+      "id": "team_lunch", "act": 1, "name": "Team Lunch",
+      "text": "The team has ordered far too much food. Somebody has to deal with it.",
+      "options": [
+        {"text": "Eat everything. Recover 25% of your Job Security. Add a Mishap to your deck.",
+         "effects": [{"op": "heal", "percent": 25}, {"op": "add_deck_mishap", "amount": 1}]},
+        {"text": "Network instead. Gain 40 Pay.", "effects": [{"op": "gain_pay", "amount": 40}]}
+      ]
+    },
+    {
+      "id": "suggestion_box", "act": 1, "name": "The Suggestion Box",
+      "text": "A dusty box asks for your honest feedback. Nobody has opened it in years.",
+      "options": [
+        {"text": "Write something honest. Upgrade 2 random cards.", "effects": [{"op": "upgrade_random", "amount": 2}]},
+        {"text": "Write something flattering. Gain 30 Pay. Add a Mishap to your deck.",
+         "effects": [{"op": "gain_pay", "amount": 30}, {"op": "add_deck_mishap", "amount": 1}]}
+      ]
+    },
+    {
+      "id": "fire_drill", "act": 1, "name": "Fire Drill",
+      "text": "The alarm rings. Everyone is supposed to know what to do.",
+      "options": [
+        {"text": "Follow the drill properly. Raise your max Job Security by 5.",
+         "effects": [{"op": "gain_max_job_security", "amount": 5}]},
+        {"text": "Hide in the supply cupboard. Lose 10 Job Security. Gain a random rare card.",
+         "effects": [{"op": "lose_job_security", "amount": 10}, {"op": "add_card", "rarity": "rare"}]}
+      ]
+    },
+    {
+      "id": "turn_it_off", "act": 1, "name": "Have You Tried Turning It Off?",
+      "text": "The IT desk is empty, but a sign says: Have you tried turning it off and on again?",
+      "options": [
+        {"text": "Turn yourself off and on again. Remove every Mishap from your deck.",
+         "effects": [{"op": "remove_mishaps"}]},
+        {"text": "Sell the spare cables. Gain 15 Pay.", "effects": [{"op": "gain_pay", "amount": 15}]}
+      ]
+    }
+  ]
+}

@@ -18,7 +18,12 @@ var heroes: Dictionary[StringName, HeroDef] = {}
 var statuses: Dictionary[StringName, StatusDef] = {}
 var enemies: Dictionary[StringName, EnemyDef] = {}
 var encounters: Dictionary[StringName, EncounterDef] = {}
+var perks: Dictionary[StringName, PerkDef] = {}
+var snacks: Dictionary[StringName, SnackDef] = {}
+var events: Dictionary[StringName, EventDef] = {}
 var config: Dictionary = {}
+## Run-structure tuning from data/config/run.json (spec 13).
+var run_config: Dictionary = {}
 ## Problems found while reading files (missing JSON, parse errors, duplicate ids).
 var load_errors: PackedStringArray = []
 
@@ -163,7 +168,95 @@ func validate() -> PackedStringArray:
 		for enemy_id: StringName in encounter.enemies:
 			if not enemies.has(enemy_id):
 				errors.append("%s: enemy '%s' does not exist" % [where, enemy_id])
+
+	_validate_run_content(errors)
 	return errors
+
+
+## Perks, Snacks, events and run tuning (spec 13, 14).
+func _validate_run_content(errors: PackedStringArray) -> void:
+	for perk: PerkDef in perks.values():
+		var where := "perk %s" % perk.id
+		if perk.name.is_empty() or perk.text.is_empty():
+			errors.append("%s: needs a name and text" % where)
+		if not RARITIES.has(perk.rarity):
+			errors.append("%s: unknown rarity '%s'" % [where, perk.rarity])
+		if perk.price <= 0:
+			errors.append("%s: price must be above 0" % where)
+		if perk.status != &"" and not statuses.has(perk.status):
+			errors.append("%s: status '%s' does not exist" % [where, perk.status])
+		if perk.status == &"" and perk.heal_after_job <= 0 and perk.pay_bonus_percent <= 0:
+			errors.append("%s: does nothing (no status and no run hook)" % where)
+
+	for snack: SnackDef in snacks.values():
+		var where := "snack %s" % snack.id
+		if snack.name.is_empty() or snack.text.is_empty():
+			errors.append("%s: needs a name and text" % where)
+		if not RARITIES.has(snack.rarity):
+			errors.append("%s: unknown rarity '%s'" % [where, snack.rarity])
+		if snack.price <= 0:
+			errors.append("%s: price must be above 0" % where)
+		if snack.effects.is_empty():
+			errors.append("%s: no effects" % where)
+		_validate_effects(snack.effects, where, errors)
+
+	for event: EventDef in events.values():
+		var where := "event %s" % event.id
+		if event.name.is_empty() or event.text.is_empty():
+			errors.append("%s: needs a name and text" % where)
+		if event.options.size() < 2:
+			errors.append("%s: needs at least 2 options" % where)
+		for i: int in event.options.size():
+			var option := event.options[i]
+			var option_where := "%s option %d" % [where, i]
+			if option.text.is_empty():
+				errors.append("%s: missing text" % option_where)
+			for effect: Dictionary in option.effects:
+				_validate_run_effect(effect, option_where, errors)
+
+	if not run_config.is_empty():
+		for key: String in ["starting_pay", "snack_slots", "map", "rewards", "tea_break_heal_percent", "shop"]:
+			if not run_config.has(key):
+				errors.append("run config: missing key '%s'" % key)
+		var map_config: Variant = run_config.get("map", {})
+		if map_config is Dictionary:
+			for type_name: Variant in (map_config as Dictionary).get("weights", {}):
+				if not MAP_NODE_TYPES.has(StringName(str(type_name))):
+					errors.append("run config: unknown map node type '%s'" % type_name)
+
+
+const MAP_NODE_TYPES: Array[StringName] = [&"job", &"hard_job", &"boss", &"tea_break", &"supply_room", &"gossip", &"bonus"]
+
+
+func _validate_run_effect(effect: Dictionary, where: String, errors: PackedStringArray) -> void:
+	var op := EffectData.op_of(effect)
+	var here := "%s op %s" % [where, op]
+	if not EventDef.RUN_OPS.has(op):
+		errors.append("%s: unknown run op" % here)
+		return
+	match op:
+		&"gain_pay", &"lose_pay", &"lose_job_security", &"gain_max_job_security", &"upgrade_random":
+			if int(effect.get("amount", 0)) <= 0:
+				errors.append("%s: amount must be above 0" % here)
+		&"heal":
+			if int(effect.get("amount", 0)) <= 0 and int(effect.get("percent", 0)) <= 0:
+				errors.append("%s: needs an amount or a percent above 0" % here)
+		&"add_card":
+			if effect.has("card"):
+				if card_def(StringName(str(effect["card"]))) == null:
+					errors.append("%s: card '%s' does not exist" % [here, effect["card"]])
+			elif not [&"common", &"uncommon", &"rare"].has(StringName(str(effect.get("rarity", "")))):
+				errors.append("%s: needs a card or a rarity of common, uncommon or rare" % here)
+		&"add_deck_mishap":
+			var mishap: CardDef = cards.get(StringName(str(effect.get("card", config.get("mishap_card", "")))))
+			if mishap == null or mishap.type != &"mishap":
+				errors.append("%s: card is not a mishap card" % here)
+		&"gain_perk":
+			if effect.has("perk") and not perks.has(StringName(str(effect["perk"]))):
+				errors.append("%s: perk '%s' does not exist" % [here, effect["perk"]])
+		&"gain_snack":
+			if effect.has("snack") and not snacks.has(StringName(str(effect["snack"]))):
+				errors.append("%s: snack '%s' does not exist" % [here, effect["snack"]])
 
 
 func _validate_card(card: CardDef, where: String, errors: PackedStringArray) -> void:
@@ -272,6 +365,18 @@ func _load_root(root: String) -> void:
 	var encounter_path := root.path_join("encounters.json")
 	for item: Dictionary in _items(_read_json(encounter_path, false), "encounters", encounter_path):
 		_add(encounters, EncounterDef.from_dict(item), encounter_path)
+	var run_tuning: Variant = _read_json(root.path_join("config/run.json"), false)
+	if run_tuning is Dictionary:
+		run_config.merge(run_tuning, true)
+	var perk_path := root.path_join("perks.json")
+	for item: Dictionary in _items(_read_json(perk_path, false), "perks", perk_path):
+		_add(perks, PerkDef.from_dict(item), perk_path)
+	var snack_path := root.path_join("snacks.json")
+	for item: Dictionary in _items(_read_json(snack_path, false), "snacks", snack_path):
+		_add(snacks, SnackDef.from_dict(item), snack_path)
+	var event_path := root.path_join("events.json")
+	for item: Dictionary in _items(_read_json(event_path, false), "events", event_path):
+		_add(events, EventDef.from_dict(item), event_path)
 
 
 func _add(table: Dictionary, entry: RefCounted, path: String) -> void:

@@ -1,0 +1,26 @@
+{
+  "perks": [
+    {"id": "lucky_mug", "name": "Lucky Mug", "rarity": "common", "price": 150, "status": "perk_lucky_mug",
+     "text": "Start each Job with 1 Focus."},
+    {"id": "stress_ball", "name": "Stress Ball", "rarity": "common", "price": 150, "status": "perk_stress_ball",
+     "text": "Start each Job with 8 Cool Head."},
+    {"id": "extra_stapler", "name": "Extra Stapler", "rarity": "common", "price": 150, "status": "perk_extra_stapler",
+     "text": "Draw 2 extra cards on the first turn of each Job."},
+    {"id": "apology_card", "name": "Apology Card", "rarity": "common", "price": 140, "status": "perk_apology_card",
+     "text": "Start each Job with 2 Sorry."},
+    {"id": "tea_flask", "name": "Tea Flask", "rarity": "common", "price": 150, "heal_after_job": 5,
+     "text": "After each fight you win, recover 5 Job Security."},
+    {"id": "name_badge", "name": "Name Badge", "rarity": "uncommon", "price": 200, "status": "perk_name_badge",
+     "text": "Whenever you gain a Mishap, gain 2 Cool Head."},
+    {"id": "sticky_notes", "name": "Sticky Notes", "rarity": "uncommon", "price": 200, "status": "perk_sticky_notes",
+     "text": "Whenever you Say Sorry, gain 1 Energy."},
+    {"id": "paperweight", "name": "Paperweight", "rarity": "uncommon", "price": 200, "status": "perk_paperweight",
+     "text": "Start each Job with 1 Steady."},
+    {"id": "gold_star", "name": "Gold Star", "rarity": "uncommon", "price": 180, "pay_bonus_percent": 25,
+     "text": "Gain 25% more Pay from fights."},
+    {"id": "desk_plant", "name": "Desk Plant", "rarity": "rare", "price": 250, "status": "perk_desk_plant",
+     "text": "At the start of your turn, gain 3 Cool Head."},
+    {"id": "bosss_old_mug", "name": "The Boss's Old Mug", "rarity": "rare", "price": 280, "status": "perk_bosss_old_mug",
+     "text": "Gain 1 extra Energy every turn. Start each Job with 2 Mishaps shuffled into your draw pile."}
+  ]
+}
