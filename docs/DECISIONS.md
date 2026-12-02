@@ -2,6 +2,14 @@
 
 Newest first. Each entry says what was decided, why, and who decided.
 
+## 2026-12-03: Run engine rules the spec left open
+- Decided by: Claude, from the run-engine agent's report.
+- **Event effects:** they apply to every living hero. Raising max Job Security also raises current Job Security, and an event can knock a hero out.
+- **Heroes who are out:** they stay out for the rest of the run and are skipped in fights, rewards and rooms.
+- **The shop:** it rolls 5 cards for each living hero, and only that hero can buy them. Perks for sale are never already owned.
+- **Snacks:** drops are picked evenly, because Snack rarity has no weights yet.
+- **Events running out:** Act 1 now has 10 events, and once all have been seen they may repeat, so a Gossip room is never empty.
+
 ## 2026-12-03: M3 run structure, with the combat UI built in parallel
 - Decided by: the user approved building M3 (map, rewards, Tea Break, Supply Room, events, saving) while Codex builds a playable combat screen. That moves part of M4 ahead of the spec's order, so single fights can be played sooner. Claude chose the details below.
 - **Act 1 only for now.** Beating The Inspector wins the run. Acts 2 and 3 come in M5.

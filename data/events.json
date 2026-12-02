@@ -49,6 +49,43 @@
       ]
     },
     {
+      "id": "birthday_cake", "act": 1, "name": "Somebody's Birthday",
+      "text": "There is cake in the break room. Nobody knows whose birthday it is. Nobody is asking.",
+      "options": [
+        {"text": "Have a slice. Recover 12 Job Security.", "effects": [{"op": "heal", "amount": 12}]},
+        {"text": "Sign the card for everyone. Upgrade a random card.", "effects": [{"op": "upgrade_random", "amount": 1}]}
+      ]
+    },
+    {
+      "id": "photocopier", "act": 1, "name": "The Photocopier",
+      "text": "The photocopier is jammed, blinking and making a noise like a sad goose.",
+      "options": [
+        {"text": "Kick it. Lose 5 Job Security. Gain a random uncommon card.",
+         "effects": [{"op": "lose_job_security", "amount": 5}, {"op": "add_card", "rarity": "uncommon"}]},
+        {"text": "Copy your own face. Gain 20 Pay. Add a Mishap to your deck.",
+         "effects": [{"op": "gain_pay", "amount": 20}, {"op": "add_deck_mishap", "amount": 1}]},
+        {"text": "Back away slowly.", "effects": []}
+      ]
+    },
+    {
+      "id": "motivational_poster", "act": 1, "name": "The Motivational Poster",
+      "text": "A poster of a kitten on a branch says HANG IN THERE. It is surprisingly convincing.",
+      "options": [
+        {"text": "Hang in there. Raise your max Job Security by 3. Recover 3 Job Security.",
+         "effects": [{"op": "gain_max_job_security", "amount": 3}, {"op": "heal", "amount": 3}]},
+        {"text": "Take the poster home. Gain a random Perk. Lose 8 Job Security.",
+         "effects": [{"op": "gain_perk"}, {"op": "lose_job_security", "amount": 8}]}
+      ]
+    },
+    {
+      "id": "lost_and_found", "act": 1, "name": "Lost and Found",
+      "text": "A box marked LOST AND FOUND. It mostly contains umbrellas and one very old sandwich.",
+      "options": [
+        {"text": "Take a snack. Gain a random Snack.", "effects": [{"op": "gain_snack", "amount": 1}]},
+        {"text": "Sell the umbrellas. Gain 25 Pay.", "effects": [{"op": "gain_pay", "amount": 25}]}
+      ]
+    },
+    {
       "id": "turn_it_off", "act": 1, "name": "Have You Tried Turning It Off?",
       "text": "The IT desk is empty, but a sign says: Have you tried turning it off and on again?",
       "options": [

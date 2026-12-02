@@ -323,7 +323,8 @@ The user approved building M3 on 2026-12-03. The names below are Claude's and li
 ### 13.6 Office Gossip (events)
 - Each event is data: a title, a story and 2 to 3 options.
 - An option has run effects and may have a requirement, for example at least N Pay.
-- The event is picked at random (stream `events`) from those not yet seen this run.
+- The event is picked at random (stream `events`) from those not yet seen this run. Once every event of the act has been seen, repeats are allowed.
+- Effects that touch heroes apply to every living hero. Random picks inside an effect (which card, Perk or Snack) use the `loot` stream. Raising max Job Security also raises current Job Security by the same amount. An event can knock a hero out, and if every hero is out the run is lost.
 - **Run effects:**
   - Pay: `gain_pay`, `lose_pay`;
   - Job Security: `heal` (an amount or a percent), `lose_job_security`, `gain_max_job_security`;
