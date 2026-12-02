@@ -71,7 +71,11 @@ static func bake(effects: Array[Dictionary], tokens: Dictionary) -> Array[Dictio
 		var copy: Dictionary = effect.duplicate(true)
 		for key: String in ["amount", "bonus_per"]:
 			if copy.has(key) and copy[key] is String and tokens.has(copy[key]):
-				copy[key] = int(tokens[copy[key]])
+				# A token amount may carry a Literal multiplier; fold it in, since numbers ignore it.
+				var multiplier: int = int(copy.get("amount_mult", 1)) if key == "amount" else 1
+				copy[key] = int(tokens[copy[key]]) * multiplier
+				if key == "amount":
+					copy.erase("amount_mult")
 		for key: String in NESTED_KEYS:
 			if copy.has(key):
 				copy[key] = bake(to_effects(copy[key]), tokens)

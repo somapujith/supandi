@@ -80,7 +80,7 @@ Each living enemy acts in order (left to right):
 4. `turn_end` triggers fire, and its `clear_turn_end` statuses are removed.
 5. It picks its next Demand.
 
-When every enemy has acted, the **round ends**: `round_end` statuses on everyone lose 1 stack (section 9). Then the turn number goes up and a new hero turn starts.
+When every enemy has acted, the **round ends**: `round_end` statuses on everyone lose 1 stack, except stacks gained during this enemy turn (section 9). Then the turn number goes up and a new hero turn starts.
 
 ### 5.4 Hits
 One hit of Progress or Pressure is worked out in this order:
@@ -101,7 +101,7 @@ Gaining Cool Head from any effect (a card, a Demand or a trigger) adds Steady (+
 - Win and loss are checked after every hit, so an effect stops as soon as the Job is decided.
 
 ## 6. Cards
-- **Types:** Attack, Skill, Power and Mishap. A played Power stays in effect for the rest of the Job and leaves the deck for that Job.
+- **Types:** Attack, Skill, Power and Mishap. A played Power stays in effect for the rest of the Job and leaves the deck for that Job. Playing a Power you already have adds to its stacks: the numbers add up and it still triggers once. For example, two Clumsy Genius give 2 Mishaps and 2 Energy each turn, and two Master Plans make one Scheme of 18.
 - **Cost:** 0 to 3 Energy. Cost −1 means the card is unplayable.
 - **Rarity:** starter, common, uncommon, rare, special (Mishaps).
 - **Keywords:**
@@ -313,6 +313,8 @@ The UI never edits state. It calls `CombatEngine` commands, which return an erro
 - `end_turn(hero)`
 
 Every change produces a `CombatEvent` (type plus data), and the UI animates from `take_events()`. Queries such as `can_play` and `demand_preview` never change state.
+
+Demand previews can change mid-turn, for example when a card applies Distracted. The engine sends `demand_updated` for every enemy at the start of each hero turn. After any other command, the UI calls `demand_preview` again.
 
 ### 16.3 Data formats and effect ops
 A card's or Demand's effects are a list of ops. The ops are listed below; every op takes a `target` token where one applies.

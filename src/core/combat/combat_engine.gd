@@ -470,7 +470,7 @@ func _start_hero_turn() -> void:
 		if not hero.is_alive():
 			continue
 		hero.ended_turn = false
-		hero.cool_head = 0
+		_reset_cool_head(hero)
 		hero.energy = db.config_int("energy_per_turn")
 		_emit(&"energy_changed", {"hero": hero.index, "energy": hero.energy})
 		for scheme: Scheme in hero.schemes:
@@ -482,6 +482,19 @@ func _start_hero_turn() -> void:
 		if is_over():
 			return
 		draw_cards(hero, db.config_int("hand_size"))
+	# Round-end decay and turn-start effects can change modifiers after a Demand was announced,
+	# so send fresh previews for the UI (spec 16.2).
+	for enemy: EnemyState in enemies:
+		if enemy.is_alive() and enemy.demand != null:
+			_emit(&"demand_updated", demand_preview(enemy.index))
+
+
+func _reset_cool_head(combatant: Combatant) -> void:
+	if combatant.cool_head == 0:
+		return
+	var removed := combatant.cool_head
+	combatant.cool_head = 0
+	_emit(&"cool_head_changed", {"who": combatant.ref(), "gained": -removed, "cool_head": 0, "reason": "reset"})
 
 
 func _run_enemy_turn() -> void:
@@ -490,7 +503,7 @@ func _run_enemy_turn() -> void:
 	for enemy: EnemyState in enemies:
 		if not enemy.is_alive():
 			continue
-		enemy.cool_head = 0
+		_reset_cool_head(enemy)
 		fire(&"demand_start", enemy)
 		if is_over():
 			return

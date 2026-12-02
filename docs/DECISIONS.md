@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what was decided, why, and who decided.
 
+## 2026-12-03: Claude does logic and backend; Codex does UI and frontend
+- Decided by: the user. This replaces the earlier entry where Codex also reviewed milestones.
+- Claude Code does all logic, backend, data, tests and reviews (`src/core/`, `data/`, `tests/`).
+- Codex does all UI and frontend, art included (`src/ui/`, `scenes/`, `assets/`). It talks to the engine only through the commands, events and queries listed in `AGENTS.md`.
+- The one Codex code review already done (M1 + M2) raised 8 findings. Claude checked each one and fixed 7. The eighth was intended behaviour, so only the spec wording changed.
+
 ## 2026-12-03: Timed debuffs tick at round end; normal Jobs made harder
 - Decided by: Claude, after two test agents found the problem independently.
 - **The problem:** under the first rule, timed statuses ticked at the end of their owner's turn. A 1-stack Rattled from an enemy (Rival Clerk's Gossip) was gone before any enemy could hit the hero, yet the Demand preview still showed ×1.5.

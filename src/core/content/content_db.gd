@@ -206,6 +206,8 @@ func _validate_effects(effects: Array[Dictionary], where: String, errors: Packed
 				_check_status(effect, here, errors)
 				_check_amount(effect, here, errors, true)
 			&"add_mishap":
+				if effect.has("amount"):
+					_check_amount(effect, here, errors, false)
 				var card_id := StringName(str(effect.get("card", config.get("mishap_card", ""))))
 				var mishap: CardDef = cards.get(card_id)
 				if mishap == null or mishap.type != &"mishap":
@@ -291,10 +293,33 @@ func _items(parsed: Variant, key: String, path: String) -> Array[Dictionary]:
 		return out
 	for item: Variant in parsed[key]:
 		if item is Dictionary:
+			_check_effect_shapes(item, "%s %s" % [path, (item as Dictionary).get("id", "?")])
 			out.append(item)
 		else:
 			load_errors.append("%s: '%s' has an entry that is not an object" % [path, key])
 	return out
+
+
+## Effect lists are converted to typed arrays on load, which drops malformed entries silently.
+## This walks the raw JSON first so a wrong shape (a number instead of an op object, or an
+## object instead of a list) is reported instead of loading as a card that does nothing.
+func _check_effect_shapes(value: Variant, where: String) -> void:
+	if value is Dictionary:
+		var dict: Dictionary = value
+		for key: Variant in dict:
+			var child: Variant = dict[key]
+			if EffectData.NESTED_KEYS.has(str(key)):
+				if not child is Array:
+					load_errors.append("%s: '%s' must be a list" % [where, key])
+					continue
+				var list: Array = child
+				for i: int in list.size():
+					if not list[i] is Dictionary:
+						load_errors.append("%s: '%s' entry %d is not an object" % [where, key, i])
+			_check_effect_shapes(child, "%s/%s" % [where, key])
+	elif value is Array:
+		for item: Variant in value:
+			_check_effect_shapes(item, where)
 
 
 ## Parsed JSON, or null when the file is missing (an error only when required) or invalid.

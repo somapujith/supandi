@@ -46,7 +46,7 @@ static func _run_one(engine: CombatEngine, effect: Dictionary, ctx: EffectContex
 		&"spend_status":
 			_spend(engine, effect, ctx)
 		&"add_mishap":
-			var count := int(effect.get("amount", 1))
+			var count: int = amount(engine, effect, ctx) if effect.has("amount") else 1
 			var card_id := StringName(str(effect.get("card", engine.db.config_name("mishap_card"))))
 			var pile := StringName(str(effect.get("pile", "discard")))
 			for target: Combatant in targets(engine, effect, ctx, &"self"):

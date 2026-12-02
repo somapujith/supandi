@@ -27,5 +27,7 @@ Godot 4.7.2 is in `%LOCALAPPDATA%\Programs\Godot\`. For command-line runs use `G
 - Simulate fights with a bot (every hero against every encounter): `godot --headless --path . -s res://tests/simulate_runs.gd -- --runs=20 --bot=greedy`. It exits with code 1 if any invariant breaks.
 - Test helpers: `tests/helpers/combat_fixture.gd`. Test-only content (dummy enemies) lives in `tests/fixtures/data/`; never put test content in `data/`.
 
-## Working with Codex
-Codex makes the art and reviews each milestone (see `AGENTS.md` and `docs/DECISIONS.md`). Call it through the local wrapper `%USERPROFILE%\.claude\scripts\codex-ask.ps1`. Run it with `-Status` to see Codex's usage limits. It refuses a new call once a limit reaches 80%.
+## Who does what (set by the user)
+- **Claude Code** does all logic and backend: `src/core/`, `data/`, `tests/` and the spec.
+- **Codex** does all UI and frontend: `src/ui/`, `scenes/` and `assets/` (art included).
+- Never use Codex for logic, backend, data, tests or code review, and never write UI code yourself. Send UI work to Codex with a clear brief, then review what comes back: check it follows rule 2, contains no content numbers, and that the tests still pass. `AGENTS.md` holds Codex's rules and the engine interface it uses. Call it through the local wrapper `%USERPROFILE%\.claude\scripts\codex-ask.ps1`. Run it with `-Status` to see Codex's usage limits. It refuses a new call once a limit reaches 80%.

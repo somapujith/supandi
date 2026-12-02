@@ -250,6 +250,12 @@ func _check_invariants() -> void:
 			_violate("energy", "hero Energy is %d" % hero.energy)
 		if hero.sorry < 0 or hero.sorry > sorry_max:
 			_violate("sorry", "hero Sorry Meter %d is outside 0 to %d" % [hero.sorry, sorry_max])
+		var seen_uids: Dictionary[int, bool] = {}
+		for pile: Array[CardInstance] in [hero.draw_pile, hero.hand, hero.discard_pile, hero.exhaust_pile, hero.powers_played]:
+			for card: CardInstance in pile:
+				if seen_uids.has(card.uid):
+					_violate("card_duplicated", "card uid %d (%s) is in more than one place" % [card.uid, card.def.id])
+				seen_uids[card.uid] = true
 		var expected := _deck_size + hero.cards_created
 		if hero.card_count() != expected:
 			_violate("card_count", "hero has %d cards, expected %d (deck %d + created %d): draw %d, hand %d, discard %d, exhaust %d, powers %d" % [
